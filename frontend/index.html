@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NariRaksha | Intelligence Dashboard</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        background: #0b1020;
+        color: #f5f5fa;
+        padding: 25px;
+      }
+
+      header {
+        margin-bottom: 28px;
+      }
+      header h1 {
+        color: #ff79a5;
+        font-size: 30px;
+      }
+      header p {
+        color: #9da8c0;
+        margin-top: 8px;
+      }
+      .status {
+        color: #70e6b0;
+        font-size: 13px;
+      }
+
+      .section {
+        background: #171e31;
+        border: 1px solid #29344e;
+        border-radius: 15px;
+        padding: 22px;
+        margin-bottom: 22px;
+      }
+
+      .section h2 {
+        margin-bottom: 18px;
+        font-size: 20px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .card {
+        background: #171e31;
+        border: 1px solid #29344e;
+        padding: 22px;
+        border-radius: 14px;
+      }
+
+      .card p {
+        color: #9da8c0;
+        font-size: 14px;
+      }
+      .card h2 {
+        color: #ff79a5;
+        font-size: 30px;
+        margin-top: 12px;
+      }
+      #risk {
+        color: #ff5e78;
+      }
+
+      #graph {
+        width: 100%;
+        min-height: 380px;
+        display: block;
+        background: #101729;
+        border-radius: 12px;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin: 15px 0;
+        color: #c5cce0;
+        font-size: 13px;
+      }
+
+      .dot {
+        display: inline-block;
+        height: 10px;
+        width: 10px;
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+
+      .graph-info {
+        color: #aeb8ce;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+
+      #nodeDetails {
+        margin-top: 16px;
+        padding: 15px;
+        background: #101729;
+        border-radius: 10px;
+        color: #cbd5e8;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+      }
+
+      .timeline {
+        border-left: 2px solid #465575;
+        margin-left: 10px;
+        padding-left: 22px;
+      }
+
+      .timeline-item {
+        position: relative;
+        background: #101729;
+        border: 1px solid #29344e;
+        padding: 16px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+      }
+
+      .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -31px;
+        top: 20px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ff79a5;
+        border: 3px solid #171e31;
+      }
+
+      .event-title {
+        color: #ffb0c9;
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+      .event-meta {
+        color: #aeb8ce;
+        font-size: 13px;
+        line-height: 1.8;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 5px 9px;
+        margin-top: 8px;
+        background: #29344e;
+        color: #ffc46b;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+
+      /* Analytics */
+      .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+      }
+
+      .analytics-card {
+        background: #101729;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #29344e;
+      }
+
+      .analytics-card h3 {
+        font-size: 16px;
+        margin-bottom: 20px;
+        color: #dce4f5;
+      }
+
+      .bar-row {
+        margin-bottom: 18px;
+      }
+
+      .bar-label {
+        display: flex;
+        justify-content: space-between;
+        color: #cbd5e8;
+        font-size: 13px;
+        margin-bottom: 7px;
+      }
+
+      .bar-track {
+        height: 12px;
+        background: #29344e;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #8b79ff, #ff79a5);
+        border-radius: 20px;
+        transition: width 0.5s ease;
+      }
+
+      .risk-number {
+        font-size: 38px;
+        color: #ff79a5;
+        font-weight: bold;
+        margin: 15px 0;
+      }
+
+      .risk-track {
+        height: 16px;
+        background: #29344e;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 15px 0;
+      }
+
+      #riskFill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #ffc46b, #ff5e78);
+        border-radius: 20px;
+      }
+
+      .small-note {
+        color: #9da8c0;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      input {
+        width: 100%;
+        padding: 14px;
+        background: #101729;
+        color: white;
+        border: 1px solid #39445f;
+        border-radius: 8px;
+        margin-bottom: 12px;
+      }
+
+      button {
+        background: #ff79a5;
+        color: #1b1020;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #ffa0bd;
+      }
+
+      .result {
+        color: #d4dced;
+        margin-top: 15px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+      }
+
+      footer {
+        text-align: center;
+        color: #77839e;
+        padding: 20px;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 12px;
+        }
+        .section {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>🛡️ NariRaksha</h1>
+      <p>AI-Based Online Women Safety System</p>
+      <p>Unified Threat Intelligence Dashboard</p>
+      <p class="status" id="connection">Connecting to backend...</p>
+    </header>
+
+    <div class="cards">
+      <div class="card">
+        <p>Total Incidents</p>
+        <h2 id="incidents">--</h2>
+      </div>
+      <div class="card">
+        <p>Prototype Risk Level</p>
+        <h2 id="risk">--</h2>
+      </div>
+      <div class="card">
+        <p>Graph Nodes</p>
+        <h2 id="nodes">--</h2>
+      </div>
+      <div class="card">
+        <p>Graph Connections</p>
+        <h2 id="edges">--</h2>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Unified Risk Graph</h2>
+      <div class="legend">
+        <span><i class="dot" style="background: #ff79a5"></i>Victim</span>
+        <span><i class="dot" style="background: #ffc46b"></i>Incident</span>
+        <span><i class="dot" style="background: #69baff"></i>Actor</span>
+        <span><i class="dot" style="background: #8ce0a5"></i>Account</span>
+      </div>
+
+      <svg id="graph" viewBox="0 0 1000 650"></svg>
+
+      <p class="graph-info">Select any node to inspect its details.</p>
+      <div id="nodeDetails">Click a graph node to see its details.</div>
+    </div>
+
+    <div class="section">
+      <h2>Threat Analytics</h2>
+
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <h3>Incident Categories</h3>
+          <div id="categoryChart">Loading analytics...</div>
+        </div>
+
+        <div class="analytics-card">
+          <h3>Experimental Risk Score</h3>
+          <div class="risk-number" id="riskNumber">--</div>
+          <div class="risk-track">
+            <div id="riskFill"></div>
+          </div>
+          <p id="riskDescription" class="small-note">
+            Waiting for risk analysis...
+          </p>
+        </div>
+      </div>
+
+      <p class="small-note" style="margin-top: 15px">
+        Analytics are calculated from synthetic test incidents. The experimental
+        score is not a verified real-world danger measurement.
+      </p>
+    </div>
+<div class="section">
+    <h2>Incident Risk Trend</h2>
+
+    <p class="graph-info">
+        Timeline of synthetic incident records.
+    </p>
+
+    <div style="background:#101729; padding:15px; border-radius:12px;">
+        <svg id="riskTrendGraph"
+             viewBox="0 0 900 300"
+             style="width:100%; min-height:250px;">
+        </svg>
+    </div>
+
+    <p class="small-note" style="margin-top:12px;">
+        Experimental visualization based on synthetic test data.
+        Not a real-world threat prediction.
+    </p>
+</div>
+    <div class="section">
+      <h2>Incident Timeline</h2>
+      <p class="graph-info">
+        Chronological view of synthetic incident records.
+      </p>
+      <div id="timeline" class="timeline">Loading incidents...</div>
+    </div>
+
+    <div class="section">
+      <h2>Incident Correlation</h2>
+      <div id="correlation" class="result">Loading...</div>
+    </div>
+    <div class="section">
+      <h2>Incident Management</h2>
+
+      <input
+        id="incidentSearch"
+        type="text"
+        placeholder="Search Event, Actor, Account or Victim ID"
+      />
+
+      <select id="categoryFilter">
+        <option value="">All Categories</option>
+      </select>
+
+      <label>From Date</label>
+      <input id="dateFrom" type="date" />
+
+      <label>To Date</label>
+      <input id="dateTo" type="date" />
+
+      <button onclick="clearIncidentFilters()">Clear Filters</button>
+      <button onclick="exportIncidentsCSV()">Export CSV</button>
+
+      <div style="overflow-x: auto; margin-top: 18px">
+        <table style="width: 100%; text-align: left">
+          <thead>
+            <tr>
+              <th>Event ID</th>
+              <th>Victim ID</th>
+              <th>Actor ID</th>
+              <th>Account ID</th>
+              <th>Category</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="incidentTableBody"></tbody>
+        </table>
+        <div
+          id="incidentDetails"
+          style="
+            margin-top: 20px;
+            padding: 18px;
+            background: #101729;
+            border: 1px solid #39445f;
+            border-radius: 10px;
+          "
+        >
+          <h3 style="color: #ff79a5; margin-bottom: 10px">Incident Details</h3>
+
+          <p style="color: #9da8c0">
+            Select an incident row to view its details.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <h2>Message Threat Analysis</h2>
+      <input
+        id="message"
+        type="text"
+        placeholder="Enter a synthetic sample message"
+      />
+      <button onclick="analyzeMessage()">Analyse Message</button>
+      <div id="analysisResult" class="result"></div>
+    </div>
+
+    <footer>NariRaksha | Research Prototype | Synthetic Test Data</footer>
+
+    <script>
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const colors = {
+        victim: "#ff79a5",
+        event: "#ffc46b",
+        actor: "#69baff",
+        account: "#8ce0a5",
+      };
+
+      function createSvgElement(tag, attributes = {}) {
+        const element = document.createElementNS(SVG_NS, tag);
+
+        Object.entries(attributes).forEach(([key, value]) => {
+          element.setAttribute(key, value);
+        });
+
+        return element;
+      }
+
+      function showNodeDetails(node) {
+        document.getElementById("nodeDetails").textContent =
+          `Node ID: ${node.id} | Node Type: ${node.type}`;
+      }
+
+      function drawGraph(data) {
+        const svg = document.getElementById("graph");
+        svg.replaceChildren();
+
+        const nodes = data.nodes || [];
+        const edges = data.edges || [];
+
+        const columns = {
+          victim: 120,
+          event: 370,
+          actor: 640,
+          account: 880,
+        };
+
+        const grouped = {
+          victim: [],
+          event: [],
+          actor: [],
+          account: [],
+        };
+
+        nodes.forEach((node) => {
+          if (grouped[node.type]) grouped[node.type].push(node);
+        });
+
+        const positions = {};
+
+        Object.entries(grouped).forEach(([type, items]) => {
+          items.forEach((node, index) => {
+            const spacing = 520 / (items.length + 1);
+            positions[node.id] = {
+              x: columns[type],
+              y: spacing * (index + 1) + 55,
+            };
+          });
+        });
+
+        edges.forEach((edge) => {
+          const source = positions[edge.source];
+          const target = positions[edge.target];
+          if (!source || !target) return;
+
+          svg.appendChild(
+            createSvgElement("line", {
+              x1: source.x,
+              y1: source.y,
+              x2: target.x,
+              y2: target.y,
+              stroke: "#63718f",
+              "stroke-width": "2",
+              opacity: "0.75",
+            }),
+          );
+        });
+
+        nodes.forEach((node) => {
+          const position = positions[node.id];
+          if (!position) return;
+
+          const group = createSvgElement("g", {
+            tabindex: "0",
+            role: "button",
+          });
+
+          const circle = createSvgElement("circle", {
+            cx: position.x,
+            cy: position.y,
+            r: "25",
+            fill: colors[node.type] || "#ffffff",
+            stroke: "#ffffff",
+            "stroke-width": "2",
+            cursor: "pointer",
+          });
+
+          const label = createSvgElement("text", {
+            x: position.x,
+            y: position.y + 43,
+            fill: "#ffffff",
+            "font-size": "15",
+            "text-anchor": "middle",
+          });
+
+          label.textContent = node.id;
+          group.append(circle, label);
+
+          group.addEventListener("click", () => showNodeDetails(node));
+
+          group.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showNodeDetails(node);
+            }
+          });
+
+          svg.appendChild(group);
+        });
+
+        document.getElementById("nodes").textContent = nodes.length;
+        document.getElementById("edges").textContent = edges.length;
+      }
+function drawRiskTrend(incidents) {
+    const svg = document.getElementById("riskTrendGraph");
+    svg.replaceChildren();
+
+    const NS = "http://www.w3.org/2000/svg";
+
+    if (!incidents.length) {
+        const text = document.createElementNS(NS, "text");
+        text.setAttribute("x", "450");
+        text.setAttribute("y", "150");
+        text.setAttribute("fill", "#ffffff");
+        text.setAttribute("text-anchor", "middle");
+        text.textContent = "No incident data available";
+        svg.appendChild(text);
+        return;
+    }
+
+    const sorted = [...incidents].sort((a, b) =>
+        new Date(a.timestamp) - new Date(b.timestamp)
+    );
+
+    const levels = {
+        harassment: 2,
+        impersonation: 2,
+        threat: 3,
+        blackmail: 3
+    };
+
+    const points = sorted.map((item, index) => ({
+        x: 70 + index * (760 / Math.max(1, sorted.length - 1)),
+        y: 250 - (levels[item.type] || 1) * 65,
+        id: item.event_id,
+        type: item.type
+    }));
+const levelLabels = [
+    { level: 1, name: "Level 1" },
+    { level: 2, name: "Level 2" },
+    { level: 3, name: "Level 3" }
+];
+
+levelLabels.forEach(item => {
+    const label = document.createElementNS(NS, "text");
+
+    label.setAttribute("x", "10");
+    label.setAttribute("y", 255 - item.level * 65);
+    label.setAttribute("fill", "#9da8c0");
+    label.setAttribute("font-size", "12");
+
+    label.textContent = item.name;
+    svg.appendChild(label);
+});
+    [1, 2, 3].forEach(level => {
+        const y = 250 - level * 65;
+
+        const line = document.createElementNS(NS, "line");
+        line.setAttribute("x1", "55");
+        line.setAttribute("x2", "850");
+        line.setAttribute("y1", y);
+        line.setAttribute("y2", y);
+        line.setAttribute("stroke", "#39445f");
+
+        svg.appendChild(line);
+    });
+
+    const path = document.createElementNS(NS, "polyline");
+
+    path.setAttribute(
+        "points",
+        points.map(p => `${p.x},${p.y}`).join(" ")
+    );
+
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#ff79a5");
+    path.setAttribute("stroke-width", "4");
+
+    svg.appendChild(path);
+
+    points.forEach(point => {
+        const circle = document.createElementNS(NS, "circle");
+
+        circle.setAttribute("cx", point.x);
+        circle.setAttribute("cy", point.y);
+        circle.setAttribute("r", "7");
+        circle.setAttribute("fill", "#ffc46b");
+
+        svg.appendChild(circle);
+
+        const label = document.createElementNS(NS, "text");
+
+        label.setAttribute("x", point.x);
+        label.setAttribute("y", point.y - 15);
+        label.setAttribute("fill", "#ffffff");
+        label.setAttribute("font-size", "13");
+        label.setAttribute("text-anchor", "middle");
+        label.textContent = point.id;
+
+        svg.appendChild(label);
+    });
+}
+      function drawTimeline(incidents) {
+        const container = document.getElementById("timeline");
+        container.replaceChildren();
+
+        if (!incidents.length) {
+          container.textContent = "No incidents found.";
+          return;
+        }
+
+        incidents.forEach((incident) => {
+          const item = document.createElement("div");
+          item.className = "timeline-item";
+
+          const title = document.createElement("div");
+          title.className = "event-title";
+          title.textContent = incident.event_id || "Incident";
+
+          const meta = document.createElement("div");
+          meta.className = "event-meta";
+
+          [
+            "Time: " + (incident.timestamp || "Not available"),
+            "Actor: " + (incident.actor_id || "Unknown"),
+            "Account: " + (incident.account_id || "Unknown"),
+            "Victim reference: " + (incident.victim_id || "Unknown"),
+          ].forEach((value) => {
+            const line = document.createElement("div");
+            line.textContent = value;
+            meta.appendChild(line);
+          });
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = incident.type || "Uncategorised";
+
+          item.append(title, meta, tag);
+          container.appendChild(item);
+        });
+      }
+
+      // NEW: Category-wise analytics
+      function drawAnalytics(incidents, riskData) {
+        const counts = {};
+
+        incidents.forEach((incident) => {
+          const category = incident.type || "uncategorised";
+          counts[category] = (counts[category] || 0) + 1;
+        });
+
+        const chart = document.getElementById("categoryChart");
+        chart.replaceChildren();
+
+        const entries = Object.entries(counts);
+        const maxCount = Math.max(1, ...entries.map((item) => item[1]));
+
+        entries.forEach(([category, count]) => {
+          const row = document.createElement("div");
+          row.className = "bar-row";
+
+          const label = document.createElement("div");
+          label.className = "bar-label";
+
+          const name = document.createElement("span");
+          name.textContent = category;
+
+          const number = document.createElement("span");
+          number.textContent = count;
+
+          label.append(name, number);
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = (count / maxCount) * 100 + "%";
+
+          track.appendChild(fill);
+          row.append(label, track);
+          chart.appendChild(row);
+        });
+
+        const score = riskData ? Number(riskData.risk_score) : 0;
+        const safeScore = Math.max(0, Math.min(score, 1));
+
+        document.getElementById("riskNumber").textContent =
+          safeScore.toFixed(3);
+
+        document.getElementById("riskFill").style.width = safeScore * 100 + "%";
+
+        document.getElementById("riskDescription").textContent = riskData
+          ? `Prototype classification: ${riskData.risk_level.toUpperCase()}. This score comes from the current experimental formula.`
+          : "No risk analysis available.";
+      }
+      let incidentRecords = [];
+      function showIncidentDetails(item) {
+        const panel = document.getElementById("incidentDetails");
+
+        panel.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Incident Details";
+        heading.style.color = "#ff79a5";
+        heading.style.marginBottom = "15px";
+
+        panel.appendChild(heading);
+
+        const details = [
+          ["Event ID", item.event_id],
+          ["Victim ID", item.victim_id],
+          ["Actor ID", item.actor_id],
+          ["Account ID", item.account_id],
+          ["Category", item.type],
+          ["Timestamp", item.timestamp],
+          ["Confidence", item.confidence],
+        ];
+
+        details.forEach(([label, value]) => {
+          const line = document.createElement("p");
+          line.style.color = "#cbd5e8";
+          line.style.marginBottom = "10px";
+          line.textContent = label + ": " + (value ?? "Not available");
+          panel.appendChild(line);
+        });
+      }
+      function renderIncidentTable() {
+        const search = document
+          .getElementById("incidentSearch")
+          .value.toLowerCase();
+        const category = document.getElementById("categoryFilter").value;
+        const from = document.getElementById("dateFrom").value;
+        const to = document.getElementById("dateTo").value;
+
+        const filtered = incidentRecords.filter((item) => {
+          const text = [
+            item.event_id,
+            item.victim_id,
+            item.actor_id,
+            item.account_id,
+          ]
+            .join(" ")
+            .toLowerCase();
+
+          const date = (item.timestamp || "").slice(0, 10);
+
+          return (
+            text.includes(search) &&
+            (!category || item.type === category) &&
+            (!from || date >= from) &&
+            (!to || date <= to)
+          );
+        });
+
+        const body = document.getElementById("incidentTableBody");
+        body.replaceChildren();
+
+        filtered.forEach((item) => {
+          const row = document.createElement("tr");
+
+          [
+            item.event_id,
+            item.victim_id,
+            item.actor_id,
+            item.account_id,
+            item.type,
+            item.timestamp,
+          ].forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value || "N/A";
+            cell.style.padding = "12px";
+            cell.style.borderBottom = "1px solid #29344e";
+            row.appendChild(cell);
+          });
+          row.style.cursor = "pointer";
+
+          row.addEventListener("click", () => {
+            showIncidentDetails(item);
+          });
+
+          row.addEventListener("mouseenter", () => {
+            row.style.background = "#29344e";
+          });
+
+          row.addEventListener("mouseleave", () => {
+            row.style.background = "transparent";
+          });
+          body.appendChild(row);
+        });
+      }
+
+      function clearIncidentFilters() {
+        document.getElementById("incidentSearch").value = "";
+        document.getElementById("categoryFilter").value = "";
+        document.getElementById("dateFrom").value = "";
+        document.getElementById("dateTo").value = "";
+
+        renderIncidentTable();
+      }
+
+      function exportIncidentsCSV() {
+        const rows = [
+          [
+            "Event ID",
+            "Victim ID",
+            "Actor ID",
+            "Account ID",
+            "Category",
+            "Timestamp",
+          ],
+        ];
+
+        const search = document
+          .getElementById("incidentSearch")
+          .value.toLowerCase();
+        const category = document.getElementById("categoryFilter").value;
+        const from = document.getElementById("dateFrom").value;
+        const to = document.getElementById("dateTo").value;
+
+        const filtered = incidentRecords.filter((item) => {
+          const text = [
+            item.event_id,
+            item.victim_id,
+            item.actor_id,
+            item.account_id,
+          ]
+            .join(" ")
+            .toLowerCase();
+
+          const date = (item.timestamp || "").slice(0, 10);
+
+          return (
+            text.includes(search) &&
+            (!category || item.type === category) &&
+            (!from || date >= from) &&
+            (!to || date <= to)
+          );
+        });
+
+        filtered.forEach((item) => {
+          rows.push([
+            item.event_id,
+            item.victim_id,
+            item.actor_id,
+            item.account_id,
+            item.type,
+            item.timestamp,
+          ]);
+        });
+
+        const csv = rows
+          .map((row) =>
+            row
+              .map(
+                (value) => '"' + String(value || "").replace(/"/g, '""') + '"',
+              )
+              .join(","),
+          )
+          .join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "NariRaksha_Incidents.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+      }
+
+      ["incidentSearch", "categoryFilter", "dateFrom", "dateTo"].forEach(
+        (id) => {
+          document
+            .getElementById(id)
+            .addEventListener("input", renderIncidentTable);
+        },
+      );
+      async function loadDashboard() {
+        const connection = document.getElementById("connection");
+
+        try {
+          const [summaryResponse, graphResponse, incidentsResponse] =
+            await Promise.all([
+              fetch("/dashboard/summary"),
+              fetch("/graph"),
+              fetch("/incidents"),
+            ]);
+
+          if (
+            !summaryResponse.ok ||
+            !graphResponse.ok ||
+            !incidentsResponse.ok
+          ) {
+            throw new Error("Backend returned an error");
+          }
+
+          const summary = await summaryResponse.json();
+          const graph = await graphResponse.json();
+          const incidentData = await incidentsResponse.json();
+          incidentRecords = incidentData.incidents || [];
+
+          const categoryFilter = document.getElementById("categoryFilter");
+
+          const categories = [
+            ...new Set(
+              incidentRecords.map((item) => item.type || "uncategorised"),
+            ),
+          ];
+
+          categories.forEach((category) => {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
+            categoryFilter.appendChild(option);
+          });
+
+          renderIncidentTable();
+
+          document.getElementById("incidents").textContent =
+            summary.total_incidents;
+
+          const riskData = summary.risk_analysis[0];
+
+          document.getElementById("risk").textContent = riskData
+            ? riskData.risk_level.toUpperCase()
+            : "N/A";
+
+          document.getElementById("correlation").textContent = riskData
+            ? `Events: ${riskData.total_events} | Experimental score: ${riskData.risk_score} | Categories: ${riskData.categories.join(", ")}`
+            : "No incident data available.";
+
+          drawGraph(graph);
+          drawTimeline(incidentData.incidents || []);
+          drawAnalytics(incidentData.incidents || [], riskData);
+          drawRiskTrend(incidentData.incidents || []);
+          connection.textContent = "● Backend connected successfully";
+        } catch (error) {
+          connection.textContent = "Backend connection failed";
+          document.getElementById("correlation").textContent =
+            "Unable to load dashboard data. Check backend terminal.";
+          document.getElementById("timeline").textContent =
+            "Unable to load incident timeline.";
+          document.getElementById("categoryChart").textContent =
+            "Unable to load analytics.";
+        }
+      }
+
+      async function analyzeMessage() {
+        const message = document.getElementById("message").value.trim();
+        const output = document.getElementById("analysisResult");
+
+        if (!message) {
+          output.textContent = "Please enter a sample message.";
+          return;
+        }
+
+        output.textContent = "Analysing...";
+
+        try {
+          const response = await fetch("/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message }),
+          });
+
+          if (!response.ok) throw new Error("Analysis failed");
+
+          const data = await response.json();
+          const result = data.analysis;
+
+          output.textContent = `Detected: ${result.detected} | Categories: ${result.categories.join(", ") || "None"} | Prototype risk level: ${result.risk_level} | Detector score: ${result.confidence}`;
+        } catch (error) {
+          output.textContent = "Message analysis failed. Check backend.";
+        }
+      }
+
+      loadDashboard();
+    </script>
+  </body>
+</html>

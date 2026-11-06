@@ -1,0 +1,48 @@
+
+[
+  {
+    "event_id": "E001",
+    "victim_id": "V001",
+    "actor_id": "A001",
+    "account_id": "ACC01",
+    "type": "harassment",
+    "confidence": 0.85,
+    "timestamp": "2026-11-06T10:00:00"
+  },
+  {
+    "event_id": "E002",
+    "victim_id": "V001",
+    "actor_id": "A001",
+    "account_id": "ACC02",
+    "type": "threat",
+    "confidence": 0.90,
+    "timestamp": "2026-11-06T10:30:00"
+  },
+  {
+    "event_id": "E003",
+    "victim_id": "V001",
+    "actor_id": "A002",
+    "account_id": "ACC03",
+    "type": "impersonation",
+    "confidence": 0.80,
+    "timestamp": "2026-11-06T11:00:00"
+  },
+  {
+    "event_id": "E004",
+    "victim_id": "V001",
+    "actor_id": "A001",
+    "account_id": "ACC01",
+    "type": "blackmail",
+    "confidence": 0.95,
+    "timestamp": "2026-11-06T11:30:00"
+  },
+  {
+    "event_id": "E005",
+    "victim_id": "V001",
+    "actor_id": "A002",
+    "account_id": "ACC04",
+    "type": "harassment",
+    "confidence": 0.75,
+    "timestamp": "2026-11-06T12:00:00"
+  }
+]
