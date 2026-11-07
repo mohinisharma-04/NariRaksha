@@ -142,3 +142,28 @@ Planned Future Enhancements:
 ## 8. Conclusion
 
 The current NariRaksha prototype establishes a modular foundation for digital threat analysis and incident intelligence. Its architecture supports further research, testing and development toward a more comprehensive digital safety platform.
+
+## 9. Architecture Flow Diagram
+```mermaid
+flowchart TD
+    A["User / Reviewer"] --> B["Frontend Dashboard"]
+    B <-->|"REST API - JSON"| C["FastAPI Backend"]
+
+    C --> D["Threat Detection Module"]
+    C --> E["Incident Correlation Module"]
+    C --> F["Graph Engine"]
+
+    G["Sample Incident Dataset"] --> E
+    G --> F
+
+    D --> H["Detection Results"]
+    E --> I["Experimental Risk Score"]
+    F --> J["Relationship Graph"]
+
+    H --> K["Dashboard Visualizations"]
+    I --> K
+    J --> K
+
+    L["Render Hosting"] -.-> B
+    L -.-> C
+```
