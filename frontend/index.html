@@ -385,6 +385,24 @@
       <h2>Incident Correlation</h2>
       <div id="correlation" class="result">Loading...</div>
     </div>
+
+    <div class="section">
+      <h2>Repeated Entity Analysis</h2>
+      <p class="graph-info">Actors and accounts appearing in more than one synthetic incident.</p>
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <h3>Repeated Actors</h3>
+          <div id="repeatedActors" class="result">Loading repeated actors...</div>
+        </div>
+        <div class="analytics-card">
+          <h3>Repeated Accounts</h3>
+          <div id="repeatedAccounts" class="result">Loading repeated accounts...</div>
+        </div>
+      </div>
+      <p class="small-note" style="margin-top: 15px">
+        Repetition is a correlation signal for review, not proof that an account or person is responsible for wrongdoing.
+      </p>
+    </div>
     <div class="section">
       <h2>Incident Management</h2>
 
@@ -770,6 +788,41 @@ levelLabels.forEach(item => {
           ? `Prototype classification: ${riskData.risk_level.toUpperCase()}. This score comes from the current experimental formula.`
           : "No risk analysis available.";
       }
+      function drawRepeatedEntities(data) {
+        const actorsContainer = document.getElementById("repeatedActors");
+        const accountsContainer = document.getElementById("repeatedAccounts");
+
+        function renderList(container, items, idKey) {
+          container.replaceChildren();
+
+          if (!items || items.length === 0) {
+            container.textContent = "No repeated entities found.";
+            return;
+          }
+
+          items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "bar-row";
+
+            const label = document.createElement("div");
+            label.className = "bar-label";
+
+            const entity = document.createElement("span");
+            entity.textContent = item[idKey] || "Unknown";
+
+            const count = document.createElement("strong");
+            count.textContent = `${item.incident_count} incidents`;
+
+            label.append(entity, count);
+            row.appendChild(label);
+            container.appendChild(row);
+          });
+        }
+
+        renderList(actorsContainer, data.repeated_actors, "actor_id");
+        renderList(accountsContainer, data.repeated_accounts, "account_id");
+      }
+
       let incidentRecords = [];
       function showIncidentDetails(item) {
         const panel = document.getElementById("incidentDetails");
@@ -957,17 +1010,19 @@ levelLabels.forEach(item => {
         const connection = document.getElementById("connection");
 
         try {
-          const [summaryResponse, graphResponse, incidentsResponse] =
+          const [summaryResponse, graphResponse, incidentsResponse, repeatedResponse] =
             await Promise.all([
               fetch("/dashboard/summary"),
               fetch("/graph"),
               fetch("/incidents"),
+              fetch("/incidents/repeated-entities"),
             ]);
 
           if (
             !summaryResponse.ok ||
             !graphResponse.ok ||
-            !incidentsResponse.ok
+            !incidentsResponse.ok ||
+            !repeatedResponse.ok
           ) {
             throw new Error("Backend returned an error");
           }
@@ -975,6 +1030,7 @@ levelLabels.forEach(item => {
           const summary = await summaryResponse.json();
           const graph = await graphResponse.json();
           const incidentData = await incidentsResponse.json();
+          const repeatedData = await repeatedResponse.json();
           incidentRecords = incidentData.incidents || [];
 
           const categoryFilter = document.getElementById("categoryFilter");
@@ -1011,6 +1067,7 @@ levelLabels.forEach(item => {
           drawTimeline(incidentData.incidents || []);
           drawAnalytics(incidentData.incidents || [], riskData);
           drawRiskTrend(incidentData.incidents || []);
+          drawRepeatedEntities(repeatedData);
           connection.textContent = "● Backend connected successfully";
         } catch (error) {
           connection.textContent = "Backend connection failed";
@@ -1020,6 +1077,10 @@ levelLabels.forEach(item => {
             "Unable to load incident timeline.";
           document.getElementById("categoryChart").textContent =
             "Unable to load analytics.";
+          document.getElementById("repeatedActors").textContent =
+            "Unable to load repeated actor data.";
+          document.getElementById("repeatedAccounts").textContent =
+            "Unable to load repeated account data.";
         }
       }
 

@@ -87,6 +87,37 @@ def incident_correlation():
         "results": correlate_incidents(incidents)
     }
 
+# Repeated actor and account detection
+@app.get("/incidents/repeated-entities")
+def repeated_entities():
+    incidents = load_incidents()
+
+    actor_counts = {}
+    account_counts = {}
+
+    for incident in incidents:
+        actor = incident.get("actor_id")
+        account = incident.get("account_id")
+
+        if actor:
+            actor_counts[actor] = actor_counts.get(actor, 0) + 1
+
+        if account:
+            account_counts[account] = account_counts.get(account, 0) + 1
+
+    return {
+        "repeated_actors": [
+            {"actor_id": actor, "incident_count": count}
+            for actor, count in actor_counts.items()
+            if count > 1
+        ],
+        "repeated_accounts": [
+            {"account_id": account, "incident_count": count}
+            for account, count in account_counts.items()
+            if count > 1
+        ]
+    }
+
 
 # Incident timeline data
 @app.get("/incidents")
