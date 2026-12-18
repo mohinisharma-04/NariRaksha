@@ -1,11 +1,13 @@
+
 import networkx as nx
 
 
 def build_risk_graph(incidents):
-
     graph = nx.MultiGraph()
 
     for event in incidents:
+        if not isinstance(event, dict):
+            continue
 
         victim = event.get("victim_id")
         actor = event.get("actor_id")
@@ -37,32 +39,28 @@ def build_risk_graph(incidents):
         )
 
         graph.add_edge(
-            victim,
-            event_id,
+            victim, event_id,
             key=f"{event_id}_victim",
             relation="reported_event",
             **metadata
         )
 
         graph.add_edge(
-            event_id,
-            actor,
+            event_id, actor,
             key=f"{event_id}_actor",
             relation="associated_actor",
             **metadata
         )
 
         graph.add_edge(
-            actor,
-            account,
+            actor, account,
             key=f"{event_id}_account",
             relation="associated_account",
             **metadata
         )
 
         graph.add_edge(
-            event_id,
-            account,
+            event_id, account,
             key=f"{event_id}_linked",
             relation="linked_account",
             **metadata
@@ -72,13 +70,12 @@ def build_risk_graph(incidents):
 
 
 def graph_summary(graph):
-
     return {
         "total_nodes": graph.number_of_nodes(),
         "total_edges": graph.number_of_edges(),
 
-        "connected_components": (
-            nx.number_connected_components(nx.Graph(graph))
+        "connected_components": nx.number_connected_components(
+            nx.Graph(graph)
         ),
 
         "nodes": [

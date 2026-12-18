@@ -354,25 +354,24 @@
         score is not a verified real-world danger measurement.
       </p>
     </div>
-<div class="section">
-    <h2>Incident Risk Trend</h2>
+    <div class="section">
+      <h2>Incident Risk Trend</h2>
 
-    <p class="graph-info">
-        Timeline of synthetic incident records.
-    </p>
+      <p class="graph-info">Timeline of synthetic incident records.</p>
 
-    <div style="background:#101729; padding:15px; border-radius:12px;">
-        <svg id="riskTrendGraph"
-             viewBox="0 0 900 300"
-             style="width:100%; min-height:250px;">
-        </svg>
+      <div style="background: #101729; padding: 15px; border-radius: 12px">
+        <svg
+          id="riskTrendGraph"
+          viewBox="0 0 900 300"
+          style="width: 100%; min-height: 250px"
+        ></svg>
+      </div>
+
+      <p class="small-note" style="margin-top: 12px">
+        Experimental visualization based on synthetic test data. Not a
+        real-world threat prediction.
+      </p>
     </div>
-
-    <p class="small-note" style="margin-top:12px;">
-        Experimental visualization based on synthetic test data.
-        Not a real-world threat prediction.
-    </p>
-</div>
     <div class="section">
       <h2>Incident Timeline</h2>
       <p class="graph-info">
@@ -388,19 +387,26 @@
 
     <div class="section">
       <h2>Repeated Entity Analysis</h2>
-      <p class="graph-info">Actors and accounts appearing in more than one synthetic incident.</p>
+      <p class="graph-info">
+        Actors and accounts appearing in more than one synthetic incident.
+      </p>
       <div class="analytics-grid">
         <div class="analytics-card">
           <h3>Repeated Actors</h3>
-          <div id="repeatedActors" class="result">Loading repeated actors...</div>
+          <div id="repeatedActors" class="result">
+            Loading repeated actors...
+          </div>
         </div>
         <div class="analytics-card">
           <h3>Repeated Accounts</h3>
-          <div id="repeatedAccounts" class="result">Loading repeated accounts...</div>
+          <div id="repeatedAccounts" class="result">
+            Loading repeated accounts...
+          </div>
         </div>
       </div>
       <p class="small-note" style="margin-top: 15px">
-        Repetition is a correlation signal for review, not proof that an account or person is responsible for wrongdoing.
+        Repetition is a correlation signal for review, not proof that an account
+        or person is responsible for wrongdoing.
       </p>
     </div>
     <div class="section">
@@ -595,105 +601,105 @@
         document.getElementById("nodes").textContent = nodes.length;
         document.getElementById("edges").textContent = edges.length;
       }
-function drawRiskTrend(incidents) {
-    const svg = document.getElementById("riskTrendGraph");
-    svg.replaceChildren();
+      function drawRiskTrend(incidents) {
+        const svg = document.getElementById("riskTrendGraph");
+        svg.replaceChildren();
 
-    const NS = "http://www.w3.org/2000/svg";
+        const NS = "http://www.w3.org/2000/svg";
 
-    if (!incidents.length) {
-        const text = document.createElementNS(NS, "text");
-        text.setAttribute("x", "450");
-        text.setAttribute("y", "150");
-        text.setAttribute("fill", "#ffffff");
-        text.setAttribute("text-anchor", "middle");
-        text.textContent = "No incident data available";
-        svg.appendChild(text);
-        return;
-    }
+        if (!incidents.length) {
+          const text = document.createElementNS(NS, "text");
+          text.setAttribute("x", "450");
+          text.setAttribute("y", "150");
+          text.setAttribute("fill", "#ffffff");
+          text.setAttribute("text-anchor", "middle");
+          text.textContent = "No incident data available";
+          svg.appendChild(text);
+          return;
+        }
 
-    const sorted = [...incidents].sort((a, b) =>
-        new Date(a.timestamp) - new Date(b.timestamp)
-    );
+        const sorted = [...incidents].sort(
+          (a, b) => new Date(a.timestamp) - new Date(b.timestamp),
+        );
 
-    const levels = {
-        harassment: 2,
-        impersonation: 2,
-        threat: 3,
-        blackmail: 3
-    };
+        const levels = {
+          harassment: 2,
+          impersonation: 2,
+          threat: 3,
+          blackmail: 3,
+        };
 
-    const points = sorted.map((item, index) => ({
-        x: 70 + index * (760 / Math.max(1, sorted.length - 1)),
-        y: 250 - (levels[item.type] || 1) * 65,
-        id: item.event_id,
-        type: item.type
-    }));
-const levelLabels = [
-    { level: 1, name: "Level 1" },
-    { level: 2, name: "Level 2" },
-    { level: 3, name: "Level 3" }
-];
+        const points = sorted.map((item, index) => ({
+          x: 70 + index * (760 / Math.max(1, sorted.length - 1)),
+          y: 250 - (levels[item.type] || 1) * 65,
+          id: item.event_id,
+          type: item.type,
+        }));
+        const levelLabels = [
+          { level: 1, name: "Level 1" },
+          { level: 2, name: "Level 2" },
+          { level: 3, name: "Level 3" },
+        ];
 
-levelLabels.forEach(item => {
-    const label = document.createElementNS(NS, "text");
+        levelLabels.forEach((item) => {
+          const label = document.createElementNS(NS, "text");
 
-    label.setAttribute("x", "10");
-    label.setAttribute("y", 255 - item.level * 65);
-    label.setAttribute("fill", "#9da8c0");
-    label.setAttribute("font-size", "12");
+          label.setAttribute("x", "10");
+          label.setAttribute("y", 255 - item.level * 65);
+          label.setAttribute("fill", "#9da8c0");
+          label.setAttribute("font-size", "12");
 
-    label.textContent = item.name;
-    svg.appendChild(label);
-});
-    [1, 2, 3].forEach(level => {
-        const y = 250 - level * 65;
+          label.textContent = item.name;
+          svg.appendChild(label);
+        });
+        [1, 2, 3].forEach((level) => {
+          const y = 250 - level * 65;
 
-        const line = document.createElementNS(NS, "line");
-        line.setAttribute("x1", "55");
-        line.setAttribute("x2", "850");
-        line.setAttribute("y1", y);
-        line.setAttribute("y2", y);
-        line.setAttribute("stroke", "#39445f");
+          const line = document.createElementNS(NS, "line");
+          line.setAttribute("x1", "55");
+          line.setAttribute("x2", "850");
+          line.setAttribute("y1", y);
+          line.setAttribute("y2", y);
+          line.setAttribute("stroke", "#39445f");
 
-        svg.appendChild(line);
-    });
+          svg.appendChild(line);
+        });
 
-    const path = document.createElementNS(NS, "polyline");
+        const path = document.createElementNS(NS, "polyline");
 
-    path.setAttribute(
-        "points",
-        points.map(p => `${p.x},${p.y}`).join(" ")
-    );
+        path.setAttribute(
+          "points",
+          points.map((p) => `${p.x},${p.y}`).join(" "),
+        );
 
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "#ff79a5");
-    path.setAttribute("stroke-width", "4");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#ff79a5");
+        path.setAttribute("stroke-width", "4");
 
-    svg.appendChild(path);
+        svg.appendChild(path);
 
-    points.forEach(point => {
-        const circle = document.createElementNS(NS, "circle");
+        points.forEach((point) => {
+          const circle = document.createElementNS(NS, "circle");
 
-        circle.setAttribute("cx", point.x);
-        circle.setAttribute("cy", point.y);
-        circle.setAttribute("r", "7");
-        circle.setAttribute("fill", "#ffc46b");
+          circle.setAttribute("cx", point.x);
+          circle.setAttribute("cy", point.y);
+          circle.setAttribute("r", "7");
+          circle.setAttribute("fill", "#ffc46b");
 
-        svg.appendChild(circle);
+          svg.appendChild(circle);
 
-        const label = document.createElementNS(NS, "text");
+          const label = document.createElementNS(NS, "text");
 
-        label.setAttribute("x", point.x);
-        label.setAttribute("y", point.y - 15);
-        label.setAttribute("fill", "#ffffff");
-        label.setAttribute("font-size", "13");
-        label.setAttribute("text-anchor", "middle");
-        label.textContent = point.id;
+          label.setAttribute("x", point.x);
+          label.setAttribute("y", point.y - 15);
+          label.setAttribute("fill", "#ffffff");
+          label.setAttribute("font-size", "13");
+          label.setAttribute("text-anchor", "middle");
+          label.textContent = point.id;
 
-        svg.appendChild(label);
-    });
-}
+          svg.appendChild(label);
+        });
+      }
       function drawTimeline(incidents) {
         const container = document.getElementById("timeline");
         container.replaceChildren();
@@ -823,18 +829,47 @@ levelLabels.forEach(item => {
         renderList(accountsContainer, data.repeated_accounts, "account_id");
       }
 
-      let incidentRecords = [];
+            let incidentRecords = [];
+
       function showIncidentDetails(item) {
         const panel = document.getElementById("incidentDetails");
-
         panel.replaceChildren();
 
         const heading = document.createElement("h3");
         heading.textContent = "Incident Details";
         heading.style.color = "#ff79a5";
         heading.style.marginBottom = "15px";
-
         panel.appendChild(heading);
+
+        const reportButtons = document.createElement("div");
+        reportButtons.style.display = "flex";
+        reportButtons.style.flexWrap = "wrap";
+        reportButtons.style.gap = "10px";
+        reportButtons.style.marginBottom = "20px";
+
+        const jsonButton = document.createElement("button");
+        jsonButton.textContent = "Download JSON Report";
+        jsonButton.onclick = () => {
+          window.location.href =
+            `/reports/${encodeURIComponent(item.event_id)}/json`;
+        };
+
+        const csvButton = document.createElement("button");
+        csvButton.textContent = "Download CSV Report";
+        csvButton.onclick = () => {
+          window.location.href =
+            `/reports/${encodeURIComponent(item.event_id)}/csv`;
+        };
+
+        const pdfButton = document.createElement("button");
+        pdfButton.textContent = "Download PDF Report";
+        pdfButton.onclick = () => {
+          window.location.href =
+            `/reports/${encodeURIComponent(item.event_id)}/pdf`;
+        };
+
+        reportButtons.append(jsonButton, csvButton, pdfButton);
+        panel.appendChild(reportButtons);
 
         const details = [
           ["Event ID", item.event_id],
@@ -850,10 +885,12 @@ levelLabels.forEach(item => {
           const line = document.createElement("p");
           line.style.color = "#cbd5e8";
           line.style.marginBottom = "10px";
-          line.textContent = label + ": " + (value ?? "Not available");
+          line.textContent =
+            label + ": " + (value ?? "Not available");
           panel.appendChild(line);
         });
       }
+      
       function renderIncidentTable() {
         const search = document
           .getElementById("incidentSearch")
@@ -1010,13 +1047,17 @@ levelLabels.forEach(item => {
         const connection = document.getElementById("connection");
 
         try {
-          const [summaryResponse, graphResponse, incidentsResponse, repeatedResponse] =
-            await Promise.all([
-              fetch("/dashboard/summary"),
-              fetch("/graph"),
-              fetch("/incidents"),
-              fetch("/incidents/repeated-entities"),
-            ]);
+          const [
+            summaryResponse,
+            graphResponse,
+            incidentsResponse,
+            repeatedResponse,
+          ] = await Promise.all([
+            fetch("/dashboard/summary"),
+            fetch("/graph"),
+            fetch("/incidents"),
+            fetch("/incidents/repeated-entities"),
+          ]);
 
           if (
             !summaryResponse.ok ||

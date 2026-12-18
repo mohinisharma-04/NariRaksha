@@ -4,33 +4,37 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import Response
 from pydantic import BaseModel
 
 from detector import detect_threats
 from correlation import correlate_incidents
 from graph_engine import build_risk_graph, graph_summary
 
+from report_engine import (
+    generate_incident_report,
+    generate_csv_report,
+    generate_json_report,
+    generate_pdf_report
+)
 
-# Project paths
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "sample_incidents.json"
 FRONTEND_DIR = BASE_DIR / "frontend"
 
 
-# FastAPI application
 app = FastAPI(
     title="NariRaksha API",
-    description="AI-Based Online Women Safety System",
-    version="1.0.0"
+    description="NariRaksha Online Safety Research Prototype",
+    version="1.1.0"
 )
 
 
-# Input model
 class MessageInput(BaseModel):
     message: str
 
 
-# Load synthetic incident data
 def load_incidents():
     try:
         with DATA_FILE.open("r", encoding="utf-8") as file:
@@ -48,7 +52,16 @@ def load_incidents():
         )
 
 
-# Home API
+def find_incident(event_id, incidents):
+    return next(
+        (
+            item for item in incidents
+            if str(item.get("event_id")) == event_id
+        ),
+        None
+    )
+
+
 @app.get("/api")
 def home():
     return {
@@ -57,7 +70,6 @@ def home():
     }
 
 
-# Health check
 @app.get("/health")
 def health_check():
     return {
@@ -66,7 +78,6 @@ def health_check():
     }
 
 
-# Message threat detection
 @app.post("/analyze")
 def analyze_message(data: MessageInput):
     result = detect_threats(data.message)
@@ -77,7 +88,6 @@ def analyze_message(data: MessageInput):
     }
 
 
-# Incident correlation
 @app.get("/incidents/correlate")
 def incident_correlation():
     incidents = load_incidents()
@@ -87,7 +97,7 @@ def incident_correlation():
         "results": correlate_incidents(incidents)
     }
 
-# Repeated actor and account detection
+
 @app.get("/incidents/repeated-entities")
 def repeated_entities():
     incidents = load_incidents()
@@ -119,7 +129,6 @@ def repeated_entities():
     }
 
 
-# Incident timeline data
 @app.get("/incidents")
 def get_incidents():
     incidents = load_incidents()
@@ -135,7 +144,6 @@ def get_incidents():
     }
 
 
-# Unified risk graph
 @app.get("/graph")
 def get_graph():
     incidents = load_incidents()
@@ -144,7 +152,6 @@ def get_graph():
     return graph_summary(graph)
 
 
-# Dashboard summary
 @app.get("/dashboard/summary")
 def dashboard_summary():
     incidents = load_incidents()
@@ -164,11 +171,99 @@ def dashboard_summary():
     }
 
 
-# Frontend configuration
+# Incident report
+@app.get("/reports/{event_id}")
+def get_incident_report(event_id: str):
+    incidents = load_incidents()
+    incident = find_incident(event_id, incidents)
+
+    if incident is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    return generate_incident_report(incident, incidents)
+
+
+# JSON report download
+@app.get("/reports/{event_id}/json")
+def download_json_report(event_id: str):
+    incidents = load_incidents()
+    incident = find_incident(event_id, incidents)
+
+    if incident is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    report = generate_incident_report(incident, incidents)
+
+    return Response(
+        content=generate_json_report(report),
+        media_type="application/json",
+        headers={
+            "Content-Disposition":
+            f'attachment; filename="report_{event_id}.json"'
+        }
+    )
+
+
+# CSV report download
+@app.get("/reports/{event_id}/csv")
+def download_csv_report(event_id: str):
+    incidents = load_incidents()
+    incident = find_incident(event_id, incidents)
+
+    if incident is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    report = generate_incident_report(incident, incidents)
+
+    return Response(
+        content=generate_csv_report(report),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition":
+            f'attachment; filename="report_{event_id}.csv"'
+        }
+    )
+
+
+# PDF report download
+@app.get("/reports/{event_id}/pdf")
+def download_pdf_report(event_id: str):
+    incidents = load_incidents()
+    incident = find_incident(event_id, incidents)
+
+    if incident is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    report = generate_incident_report(incident, incidents)
+    pdf_content = generate_pdf_report(report)
+
+    return Response(
+        content=pdf_content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition":
+            f'attachment; filename="report_{event_id}.pdf"'
+        }
+    )
+
+
 if not FRONTEND_DIR.is_dir():
     raise RuntimeError(
         f"Frontend folder not found: {FRONTEND_DIR}"
     )
+
 
 app.mount(
     "/",
