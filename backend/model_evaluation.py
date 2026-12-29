@@ -23,7 +23,7 @@ from nlp_engine import load_training_data, CATEGORIES
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-TEST_FILE = BASE_DIR / "data" / "model_test.csv"
+TEST_FILE = BASE_DIR / "data" / "independent_test.csv"
 
 
 def load_test_data():
