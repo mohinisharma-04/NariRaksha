@@ -1,30 +1,68 @@
 # NariRaksha
-### A Real-Time Cross-Platform Hybrid-Modal Threat Correlation Framework with a Unified Dynamic Risk Graph for Online Women Safety
+
+### A Hybrid Machine Learning and Rule-Based Framework for Online Safety Incident Detection, Correlation and Risk Graph Analysis
 
 ## Overview
 
-NariRaksha is an academic research and software prototype designed to demonstrate an approach for identifying and correlating online harassment-related incidents.
+NariRaksha is an academic research and software prototype designed to demonstrate a hybrid approach to identifying, analysing and correlating online harassment-related incidents.
 
-The system combines keyword-based message analysis, incident correlation, experimental risk scoring and graph-based visualization through a web dashboard.
+The system combines TF-IDF-based Machine Learning, Logistic Regression, rule-based pattern detection, incident correlation and graph-based relationship analysis.
 
-Its goal is to demonstrate how multiple incident records can be organized and reviewed through a unified interface.
+It provides a unified web dashboard for message analysis, incident exploration, relationship visualization and report generation.
+
+NariRaksha aims to demonstrate how multiple signals and incident records can be organized into a structured analytical framework for online safety research.
 
 ## Key Features
 
-- **Message Threat Analysis:** Identifies selected threat-related keywords and patterns.
-- **Incident Management:** Displays, searches and filters incident records.
-- **Incident Details:** Provides detailed information for individual records.
-- **Incident Correlation:** Groups related incidents using shared identifiers.
-- **Unified Risk Graph:** Visualizes relationships among victims, actors, accounts and events.
-- **Risk Trend Visualization:** Displays an illustrative trend based on incident categories.
-- **Dashboard Analytics:** Shows incident statistics and experimental risk metrics.
-- **CSV Export:** Allows incident records to be exported for analysis.
+### 1. Hybrid Message Detection
+- TF-IDF-based text feature extraction.
+- Logistic Regression classification.
+- Rule-based pattern matching.
+- ML-first detection with rule-based fallback.
+- Multi-category detection.
+- Experimental risk-level classification.
+
+### 2. Incident Management
+- Incident listing and exploration.
+- Incident search and filtering.
+- Individual incident details.
+- Synthetic incident dataset.
+
+### 3. Incident Correlation
+- Correlation using shared identifiers.
+- Repeated actor identification.
+- Repeated account identification.
+- Related incident analysis.
+
+### 4. Unified Dynamic Risk Graph
+- Graph construction using NetworkX.
+- Relationship visualization.
+- Nodes representing relevant entities and incidents.
+- Graph summary and connected-component analysis.
+
+### 5. Dashboard Analytics
+- Incident statistics.
+- Risk analysis summaries.
+- Category-based visualization.
+- Interactive incident exploration.
+
+### 6. Report Generation
+- Individual incident reports.
+- JSON report export.
+- CSV report export.
+- PDF report generation.
+
+### 7. Model Evaluation
+- Model evaluation endpoint.
+- Independent exploratory robustness testing.
+- ML-only, rule-only and combined strategy comparison.
+- Precision, recall, F1-score and accuracy analysis.
 
 ## Technology Stack
 
 **Frontend**
-- HTML
-- CSS
+- HTML5
+- CSS3
 - JavaScript
 - SVG visualizations
 
@@ -32,11 +70,94 @@ Its goal is to demonstrate how multiple incident records can be organized and re
 - Python
 - FastAPI
 - Uvicorn
+- Pydantic
 
-**Data Processing and Visualization**
-- NetworkX
-- Pandas
+**Machine Learning and Data Processing**
 - Scikit-learn
+- TF-IDF Vectorizer
+- Logistic Regression
+- Pandas
+- Joblib
+
+**Graph Analysis**
+- NetworkX
+
+**Report Generation**
+- ReportLab
+- JSON
+- CSV
+
+**Testing and Deployment**
+- Pytest
+- FastAPI TestClient
+- Git
+- GitHub
+- Render
+
+## Detection Architecture
+
+NariRaksha uses a hybrid detection architecture.
+
+1. User submits a message.
+2. The message is processed by the Machine Learning classifier and rule-based detector.
+3. If ML identifies one or more categories, those categories are used.
+4. If ML returns no category, the rule-based detector acts as a fallback.
+5. The system assigns an experimental risk level based on detected categories.
+6. The API returns the analysis and individual detector outputs.
+
+### Supported Categories
+
+- Threat
+- Harassment
+- Blackmail
+- Stalking
+- Impersonation
+- Privacy Violation
+- Normal
+
+### Machine Learning Methodology
+
+The current classifier uses:
+- TF-IDF character n-gram features.
+- One-vs-Rest classification.
+- Logistic Regression.
+- Multi-label category prediction.
+
+The training dataset contains 182 records, including 158 reconstructed original examples and 24 additional multi-label examples.
+
+## Evaluation
+
+An exploratory evaluation was conducted using 50 manually prepared test samples across seven categories.
+
+| Evaluation Strategy | Accuracy |
+|---|---:|
+| ML Only | 76% |
+| Rule-Based Only | 36% |
+| Combined Hybrid | 82% |
+
+The combined strategy correctly classified 41 of the 50 exploratory samples.
+
+These results indicate that the hybrid approach performed better on this particular test set than either individual strategy.
+
+**Important:** These are exploratory results, not independently validated real-world performance metrics. The test examples were used during development and should not be treated as an untouched benchmark.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api` | API information |
+| GET | `/health` | Health check |
+| POST | `/analyze` | Hybrid message analysis |
+| GET | `/model/evaluation` | Model evaluation |
+| GET | `/incidents` | Retrieve incidents |
+| GET | `/incidents/correlate` | Correlate incidents |
+| GET | `/incidents/repeated-entities` | Identify repeated entities |
+| GET | `/graph` | Graph summary |
+| GET | `/dashboard/summary` | Dashboard analytics |
+| GET | `/reports/{event_id}` | Incident report |
+| GET | `/reports/{event_id}/json` | JSON report |
+| GET | `/reports/{event_id}/csv` | CSV report |
+| GET | `/reports/{event_id}/pdf` | PDF report |
 
 ## Project Structure
 
@@ -46,90 +167,128 @@ NariRaksha/
 ├── backend/
 │   ├── main.py
 │   ├── detector.py
+│   ├── nlp_engine.py
+│   ├── model_evaluation.py
+│   ├── dataset_audit.py
+│   ├── independent_robustness_test.py
+│   ├── robustness_test.py
 │   ├── correlation.py
-│   └── graph_engine.py
+│   ├── graph_engine.py
+│   └── report_engine.py
 │
 ├── frontend/
 │   └── index.html
 │
 ├── data/
-│   └── sample_incidents.json
+│   ├── sample_incidents.json
+│   ├── threat_training.csv
+│   ├── independent_test.csv
+│   ├── model_test.csv
+│   └── robustness_test.csv
 │
-├── docs/
+├── models/
+│   ├── threat_model.joblib
+│   └── threat_model_backup.joblib
+│
+├── reports/
+│   ├── model_evaluation.json
+│   ├── robustness_test.json
+│   └── independent_robustness_test.json
+│
 ├── tests/
 ├── requirements.txt
 └── README.md
 ```
 
-## Running the Project Locally
+## Running Locally
 
-1. Install Python and the required dependencies.
-2. Open the project directory in VS Code.
-3. Activate the project's virtual environment.
-4. Install dependencies:
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mohinisharma-04/NariRaksha.git
+cd NariRaksha
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the Environment
+
+Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-5. Navigate to the backend directory:
+### 5. Start the Backend
 
-```bash
+```powershell
 cd backend
-```
-
-6. Start the FastAPI server:
-
-```bash
 python -m uvicorn main:app --reload
 ```
 
-7. Open the dashboard in a browser:
+### 6. Open the Application
+
+Dashboard:
 
 ```text
 http://127.0.0.1:8000/
 ```
 
-API documentation:
+API Documentation:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-## Current Implementation Status
+## Testing
 
-The current prototype demonstrates:
+Run the API tests from the project root:
 
-- Working web dashboard and backend APIs.
-- Keyword-based message detection.
-- Synthetic incident records and correlation.
-- Graph-based relationship visualization.
-- Incident filtering, details and CSV export.
-- Experimental risk analytics.
+```bash
+python -m pytest tests -v
+```
 
-## Research and Evaluation
+The current API test suite contains seven tests, all of which passed during the latest local verification.
 
-The current implementation uses synthetic incident records for controlled demonstration and simulation.
+## Live Deployment
 
-The risk scores and category mappings are experimental. They should not be interpreted as validated real-world threat predictions or legal severity classifications.
+**Live Application:** https://nariraksha.onrender.com/
+
+**Health Endpoint:** https://nariraksha.onrender.com/health
+
+**API Documentation:** https://nariraksha.onrender.com/docs
+
+**GitHub Repository:** https://github.com/mohinisharma-04/NariRaksha
 
 ## Limitations and Future Scope
 
-Future development may include:
-
+- Larger and independently collected datasets.
+- Improved multilingual detection.
+- Better handling of contextual and ambiguous messages.
+- Independent model validation.
 - Secure database integration.
 - Authentication and role-based access control.
-- Improved and independently validated detection models.
-- Privacy-preserving and consent-based data integration.
-- Secure cloud deployment.
-- Responsive mobile interface and a dedicated mobile application.
+- Privacy-preserving data integration.
 - Human-reviewed incident escalation workflows.
+- Further mobile responsiveness improvements.
 
 ## Important Disclaimer
 
-NariRaksha is currently an academic research prototype. It is not a production-ready emergency response or surveillance system.
+NariRaksha is an academic research prototype and is not a production-ready emergency response, legal assessment or surveillance system.
 
-Testing should use synthetic or appropriately consented data. Any real-world deployment would require security, privacy, legal and independent validation reviews.
+Its detection outputs and risk classifications are experimental and may contain false positives and false negatives.
+
+Testing should use synthetic or appropriately consented data. Real-world deployment would require independent validation, security assessment, privacy safeguards and legal review.
 
 ## Authors
 
