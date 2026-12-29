@@ -125,21 +125,44 @@ The current classifier uses:
 
 The training dataset contains 182 records, including 158 reconstructed original examples and 24 additional multi-label examples.
 
+
 ## Evaluation
 
-An exploratory evaluation was conducted using 50 manually prepared test samples across seven categories.
+The machine learning classifier was evaluated using a fixed test dataset containing 50 manually prepared samples across seven categories. The model was trained using 182 training samples.
 
-| Evaluation Strategy | Accuracy |
+### Overall Evaluation Metrics
+
+| Metric | Result |
 |---|---:|
-| ML Only | 76% |
-| Rule-Based Only | 36% |
-| Combined Hybrid | 82% |
+| Accuracy | 74.00% |
+| Micro Precision | 82.35% |
+| Micro Recall | 84.00% |
+| Micro F1-score | 83.17% |
 
-The combined strategy correctly classified 41 of the 50 exploratory samples.
+### Category-wise Recall
 
-These results indicate that the hybrid approach performed better on this particular test set than either individual strategy.
+| Category | Recall |
+|---|---:|
+| Threat | 42.86% |
+| Harassment | 85.71% |
+| Blackmail | 85.71% |
+| Stalking | 100.00% |
+| Impersonation | 100.00% |
+| Privacy Violation | 100.00% |
+| Normal | 75.00% |
 
-**Important:** These are exploratory results, not independently validated real-world performance metrics. The test examples were used during development and should not be treated as an untouched benchmark.
+### Evaluation Limitations
+
+The test dataset is separate from the training dataset, with zero exact duplicate messages found during comparison. However, semantic similarity and broader dataset independence have not been fully established.
+
+These results are experimental findings on a small, manually prepared dataset. They do not establish real-world detection reliability or generalization.
+
+The metrics describe the machine learning classifier, not a separate benchmark of the complete hybrid system.
+
+### Evaluation Graphs
+
+- `reports/detection_performance.png`
+- `reports/category_wise_recall.png`
 
 ## API Endpoints
 

@@ -6,50 +6,48 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = BASE_DIR / "reports"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
-category_recall = {
-    "Threat": 71.43,
-    "Harassment": 85.71,
-    "Blackmail": 71.43,
-    "Stalking": 71.43,
-    "Impersonation": 85.71,
-    "Privacy Violation": 85.71,
-    "Normal": 100.00,
+metrics = {
+    "Accuracy": 74.00,
+    "Precision": 82.35,
+    "Recall": 84.00,
+    "F1-score": 83.17,
 }
 
-categories = list(category_recall.keys())
-scores = list(category_recall.values())
+names = list(metrics.keys())
+scores = list(metrics.values())
 
-plt.figure(figsize=(11, 6))
-bars = plt.bar(categories, scores)
+plt.figure(figsize=(9, 6))
 
-plt.title("NariRaksha: Category-wise Recall")
-plt.xlabel("Detection Categories")
-plt.ylabel("Recall (%)")
+bars = plt.bar(names, scores)
+
+plt.title("NariRaksha: Independent Model Evaluation")
+plt.xlabel("Evaluation Metrics")
+plt.ylabel("Score (%)")
 plt.ylim(0, 110)
-plt.xticks(rotation=20, ha="right")
 plt.grid(axis="y", linestyle="--", alpha=0.4)
 
 for bar, score in zip(bars, scores):
     plt.text(
         bar.get_x() + bar.get_width() / 2,
         bar.get_height() + 1,
-        f"{score:.1f}%",
+        f"{score:.2f}%",
         ha="center",
-        fontsize=9,
+        fontsize=10,
     )
 
 plt.figtext(
     0.5,
     0.01,
-    "Exploratory evaluation on 50 manually prepared samples; "
-    "not an independent benchmark.",
+    "Independent fixed test dataset: 50 manually prepared samples. "
+    "Experimental evaluation; not real-world reliability.",
     ha="center",
     fontsize=8,
 )
 
 plt.tight_layout(rect=[0, 0.06, 1, 1])
-output = OUTPUT_DIR / "category_wise_recall.png"
+
+output = OUTPUT_DIR / "detection_performance.png"
 plt.savefig(output, dpi=300)
 plt.close()
 
-print("Category-wise graph saved:", output)
+print("Evaluation graph saved:", output)

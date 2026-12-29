@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -22,6 +21,7 @@ MUTED = RGBColor(190, 200, 215)
 ACCENT = RGBColor(65, 170, 190)
 GREEN = RGBColor(70, 180, 135)
 
+
 def add_background(slide):
     shape = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, 0, 0,
@@ -32,6 +32,7 @@ def add_background(slide):
     shape.line.fill.background()
     slide.shapes._spTree.remove(shape._element)
     slide.shapes._spTree.insert(2, shape._element)
+
 
 def add_text(slide, text, x, y, w, h, size=20,
              color=WHITE, bold=False, align=None):
@@ -51,13 +52,19 @@ def add_text(slide, text, x, y, w, h, size=20,
     p.font.size = Pt(size)
     p.font.bold = bold
     p.font.color.rgb = color
+
     if align is not None:
         p.alignment = align
+
     return box
 
+
 def add_header(slide, title, number):
-    add_text(slide, title, 0.65, 0.35, 12, 0.65,
-             28, WHITE, True)
+    add_text(
+        slide, title, 0.65, 0.35, 12, 0.65,
+        28, WHITE, True
+    )
+
     line = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE,
         Inches(0.7), Inches(1.13),
@@ -66,14 +73,19 @@ def add_header(slide, title, number):
     line.fill.solid()
     line.fill.fore_color.rgb = ACCENT
     line.line.fill.background()
-    add_text(slide, f"NARIRAKSHA  |  {number:02d}",
-             9.7, 7.05, 3, 0.2, 9, MUTED)
+
+    add_text(
+        slide, f"NARIRAKSHA  |  {number:02d}",
+        9.7, 7.05, 3, 0.2, 9, MUTED
+    )
+
 
 def new_slide(title, number):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_background(slide)
     add_header(slide, title, number)
     return slide
+
 
 def add_bullets(slide, items, x=0.9, y=1.55,
                 w=11.5, h=4.9, size=21):
@@ -93,6 +105,7 @@ def add_bullets(slide, items, x=0.9, y=1.55,
         p.font.color.rgb = WHITE
         p.space_after = Pt(16)
 
+
 def add_card(slide, title, body, x, y, w, h):
     shape = slide.shapes.add_shape(
         MSO_SHAPE.ROUNDED_RECTANGLE,
@@ -101,16 +114,28 @@ def add_card(slide, title, body, x, y, w, h):
     shape.fill.solid()
     shape.fill.fore_color.rgb = PANEL
     shape.line.color.rgb = ACCENT
-    add_text(slide, title, x + 0.15, y + 0.12,
-             w - 0.3, 0.5, 19, ACCENT, True)
-    add_text(slide, body, x + 0.15, y + 0.7,
-             w - 0.3, h - 0.8, 15, WHITE)
+
+    add_text(
+        slide, title, x + 0.15, y + 0.12,
+        w - 0.3, 0.5, 19, ACCENT, True
+    )
+
+    add_text(
+        slide, body, x + 0.15, y + 0.7,
+        w - 0.3, h - 0.8, 15, WHITE
+    )
+
 
 # 1. Title
 slide = prs.slides.add_slide(prs.slide_layouts[6])
 add_background(slide)
-add_text(slide, "NariRaksha", 1, 1.45, 11.3, 1.0,
-         42, WHITE, True, PP_ALIGN.CENTER)
+
+add_text(
+    slide, "NariRaksha",
+    1, 1.45, 11.3, 1.0,
+    42, WHITE, True, PP_ALIGN.CENTER
+)
+
 add_text(
     slide,
     "A Hybrid Machine Learning and Rule-Based Framework\n"
@@ -118,9 +143,13 @@ add_text(
     1.2, 2.55, 10.9, 1.1, 22, MUTED,
     False, PP_ALIGN.CENTER
 )
-add_text(slide, "ACADEMIC RESEARCH & SOFTWARE PROTOTYPE",
-         2, 4.05, 9.3, 0.45, 15, ACCENT,
-         True, PP_ALIGN.CENTER)
+
+add_text(
+    slide, "ACADEMIC RESEARCH & SOFTWARE PROTOTYPE",
+    2, 4.05, 9.3, 0.45, 15, MUTED,
+    True, PP_ALIGN.CENTER
+)
+
 add_text(
     slide,
     "Mohini Sharma  |  Arshil Noor  |  Javed Wasim\n"
@@ -129,8 +158,10 @@ add_text(
     False, PP_ALIGN.CENTER
 )
 
+
 # 2. Introduction
 slide = new_slide("Introduction", 2)
+
 add_bullets(slide, [
     "Online communication creates challenges involving harassment, threats and privacy violations.",
     "Individual message analysis may not reveal relationships across multiple incidents.",
@@ -138,8 +169,10 @@ add_bullets(slide, [
     "The project is an academic research prototype."
 ])
 
+
 # 3. Problem Statement
 slide = new_slide("Problem Statement", 3)
+
 add_bullets(slide, [
     "Keyword-only systems may miss variations in language and indirect expressions.",
     "Machine learning predictions can also produce false positives and false negatives.",
@@ -147,8 +180,10 @@ add_bullets(slide, [
     "A unified interface is needed to explore detection and incident relationships."
 ])
 
+
 # 4. Objectives
 slide = new_slide("Project Objectives", 4)
+
 add_bullets(slide, [
     "Build a hybrid ML and rule-based detection framework.",
     "Support seven message classification categories.",
@@ -158,26 +193,44 @@ add_bullets(slide, [
     "Provide dashboard analytics and downloadable reports."
 ])
 
+
 # 5. Proposed System
 slide = new_slide("Proposed System", 5)
-add_card(slide, "Text Analysis",
-         "Analyze submitted text using machine learning and rule-based patterns.",
-         0.8, 1.7, 3.8, 1.7)
-add_card(slide, "Incident Correlation",
-         "Identify relationships and repeated entities across incident records.",
-         4.8, 1.7, 3.8, 1.7)
-add_card(slide, "Risk Graph",
-         "Represent connected incidents and entities using NetworkX.",
-         8.8, 1.7, 3.7, 1.7)
-add_card(slide, "Dashboard & Reports",
-         "Display results and support JSON, CSV and PDF exports.",
-         2.8, 4.1, 3.8, 1.7)
-add_card(slide, "Evaluation",
-         "Explore classification performance through experimental metrics.",
-         6.8, 4.1, 3.8, 1.7)
+
+add_card(
+    slide, "Text Analysis",
+    "Analyze submitted text using machine learning and rule-based patterns.",
+    0.8, 1.7, 3.8, 1.7
+)
+
+add_card(
+    slide, "Incident Correlation",
+    "Identify relationships and repeated entities across incident records.",
+    4.8, 1.7, 3.8, 1.7
+)
+
+add_card(
+    slide, "Risk Graph",
+    "Represent connected incidents and entities using NetworkX.",
+    8.8, 1.7, 3.7, 1.7
+)
+
+add_card(
+    slide, "Dashboard & Reports",
+    "Display results and support JSON, CSV and PDF exports.",
+    2.8, 4.1, 3.8, 1.7
+)
+
+add_card(
+    slide, "Evaluation",
+    "Explore classification performance through experimental metrics.",
+    6.8, 4.1, 3.8, 1.7
+)
+
 
 # 6. Technology Stack
 slide = new_slide("Technology Stack", 6)
+
 add_bullets(slide, [
     "Frontend: HTML, CSS, JavaScript and SVG",
     "Backend: Python, FastAPI and Uvicorn",
@@ -188,27 +241,45 @@ add_bullets(slide, [
     "Testing: Pytest | Deployment: Render | Version Control: GitHub"
 ], size=19)
 
+
 # 7. Detection Architecture
 slide = new_slide("Hybrid Detection Methodology", 7)
-add_card(slide, "Input",
-         "User submits a text message for analysis.",
-         0.8, 2.0, 2.7, 1.7)
-add_card(slide, "ML Engine",
-         "TF-IDF features and Logistic Regression classification.",
-         3.8, 2.0, 2.7, 1.7)
-add_card(slide, "Rule Fallback",
-         "Predefined patterns are checked when ML returns no category.",
-         6.8, 2.0, 2.7, 1.7)
-add_card(slide, "Output",
-         "Selected categories and experimental risk level.",
-         9.8, 2.0, 2.7, 1.7)
-add_text(slide,
-         "ML-first decision logic  |  Multi-label classification  |  Experimental scoring",
-         1.0, 4.6, 11.3, 0.6, 17, ACCENT, True,
-         PP_ALIGN.CENTER)
+
+add_card(
+    slide, "Input",
+    "User submits a text message for analysis.",
+    0.8, 2.0, 2.7, 1.7
+)
+
+add_card(
+    slide, "ML Engine",
+    "TF-IDF features and Logistic Regression classification.",
+    3.8, 2.0, 2.7, 1.7
+)
+
+add_card(
+    slide, "Rule Fallback",
+    "Predefined patterns are checked when ML returns no category.",
+    6.8, 2.0, 2.7, 1.7
+)
+
+add_card(
+    slide, "Output",
+    "Selected categories and experimental risk level.",
+    9.8, 2.0, 2.7, 1.7
+)
+
+add_text(
+    slide,
+    "ML-first decision logic  |  Multi-label classification  |  Experimental scoring",
+    1.0, 4.6, 11.3, 0.6, 17, ACCENT, True,
+    PP_ALIGN.CENTER
+)
+
 
 # 8. Categories
 slide = new_slide("Supported Detection Categories", 8)
+
 add_bullets(slide, [
     "Threat",
     "Harassment",
@@ -219,8 +290,10 @@ add_bullets(slide, [
     "Normal"
 ], size=21)
 
+
 # 9. Incident Correlation
 slide = new_slide("Incident Correlation & Risk Graph", 9)
+
 add_bullets(slide, [
     "Incident records are processed by the backend.",
     "Repeated entities are identified across records.",
@@ -229,24 +302,57 @@ add_bullets(slide, [
     "Graph connections represent recorded relationships, not proof of wrongdoing."
 ])
 
-# 10. Evaluation
-slide = new_slide("Exploratory Model Evaluation", 10)
-add_card(slide, "ML Only", "76% accuracy",
-         0.9, 2.0, 3.5, 2.0)
-add_card(slide, "Rule-Based Only", "36% accuracy",
-         4.9, 2.0, 3.5, 2.0)
-add_card(slide, "Hybrid", "82% accuracy",
-         8.9, 2.0, 3.5, 2.0)
+
+# 10. Fixed Test Dataset Evaluation
+slide = new_slide("Fixed Test Dataset Evaluation", 10)
+
+add_card(
+    slide, "Accuracy", "74.00%",
+    0.7, 1.7, 2.8, 1.8
+)
+
+add_card(
+    slide, "Precision", "82.35%",
+    3.7, 1.7, 2.8, 1.8
+)
+
+add_card(
+    slide, "Recall", "84.00%",
+    6.7, 1.7, 2.8, 1.8
+)
+
+add_card(
+    slide, "F1 Score", "83.17%",
+    9.7, 1.7, 2.8, 1.8
+)
+
 add_text(
     slide,
-    "50 manually prepared samples used during development and tuning. "
-    "Not an independent benchmark or real-world accuracy.",
-    1.0, 5.0, 11.3, 0.8, 15, MUTED,
+    "Evaluation Dataset: 50 manually prepared fixed test samples",
+    1.0, 4.1, 11.3, 0.5, 17, WHITE,
     False, PP_ALIGN.CENTER
 )
 
+add_text(
+    slide,
+    "Training samples: 182 | Categories: 7",
+    1.0, 4.8, 11.3, 0.4, 15, MUTED,
+    False, PP_ALIGN.CENTER
+)
+
+add_text(
+    slide,
+    "Experimental classifier evaluation on a small manually prepared dataset. "
+    "Threat detection recall requires further improvement. "
+    "Results do not establish real-world detection reliability.",
+    1.0, 5.5, 11.3, 0.9, 13, MUTED,
+    False, PP_ALIGN.CENTER
+)
+
+
 # 11. Evaluation Graphs
 slide = new_slide("Evaluation Visualizations", 11)
+
 graph1 = REPORTS / "detection_performance.png"
 graph2 = REPORTS / "category_wise_recall.png"
 
@@ -256,8 +362,10 @@ if graph1.exists():
         width=Inches(5.9), height=Inches(4.6)
     )
 else:
-    add_text(slide, "Detection graph not found.",
-             1, 2, 5, 1, 18, MUTED)
+    add_text(
+        slide, "Detection graph not found.",
+        1, 2, 5, 1, 18, MUTED
+    )
 
 if graph2.exists():
     slide.shapes.add_picture(
@@ -265,11 +373,15 @@ if graph2.exists():
         width=Inches(5.8), height=Inches(4.6)
     )
 else:
-    add_text(slide, "Category graph not found.",
-             7, 2, 5, 1, 18, MUTED)
+    add_text(
+        slide, "Category graph not found.",
+        7, 2, 5, 1, 18, MUTED
+    )
+
 
 # 12. API and Reports
 slide = new_slide("Backend APIs & Reporting", 12)
+
 add_bullets(slide, [
     "Message analysis: /analyze",
     "Evaluation: /model/evaluation",
@@ -280,8 +392,10 @@ add_bullets(slide, [
     "Exports: JSON, CSV and PDF"
 ], size=18)
 
+
 # 13. Testing and Deployment
 slide = new_slide("Testing & Deployment", 13)
+
 add_bullets(slide, [
     "7 automated backend tests passed during documented development.",
     "Four additional local API scenarios were checked.",
@@ -291,19 +405,28 @@ add_bullets(slide, [
     "API documentation: nariraksha.onrender.com/docs"
 ], size=19)
 
+
 # 14. Limitations and Future Scope
 slide = new_slide("Limitations & Future Scope", 14)
-add_card(slide, "Current Limitations",
-         "Limited datasets; exploratory evaluation; possible false positives "
-         "and false negatives; uncalibrated model scores.",
-         0.9, 1.8, 5.5, 3.5)
-add_card(slide, "Future Scope",
-         "Independent validation; larger multilingual datasets; improved "
-         "context understanding; stronger privacy and security testing.",
-         6.9, 1.8, 5.5, 3.5)
+
+add_card(
+    slide, "Current Limitations",
+    "Limited datasets; exploratory evaluation; possible false positives "
+    "and false negatives; uncalibrated model scores.",
+    0.9, 1.8, 5.5, 3.5
+)
+
+add_card(
+    slide, "Future Scope",
+    "Independent validation; larger multilingual datasets; improved "
+    "context understanding; stronger privacy and security testing.",
+    6.9, 1.8, 5.5, 3.5
+)
+
 
 # 15. Conclusion
 slide = new_slide("Conclusion", 15)
+
 add_text(
     slide,
     "NariRaksha demonstrates a modular research prototype combining "
@@ -312,6 +435,7 @@ add_text(
     1.0, 1.7, 11.3, 1.5, 24, WHITE,
     False, PP_ALIGN.CENTER
 )
+
 add_text(
     slide,
     "The exploratory results support further investigation. "
@@ -320,11 +444,17 @@ add_text(
     1.0, 3.6, 11.3, 1.2, 19, MUTED,
     False, PP_ALIGN.CENTER
 )
-add_text(slide, "Thank You",
-         2.0, 5.4, 9.3, 0.7, 30, ACCENT,
-         True, PP_ALIGN.CENTER)
 
+add_text(
+    slide, "Thank You",
+    2.0, 5.4, 9.3, 0.7, 30, ACCENT,
+    True, PP_ALIGN.CENTER
+)
+
+
+# Save presentation
 prs.save(OUTPUT)
+
 print("Presentation generated successfully:")
 print(OUTPUT)
 print("Total slides:", len(prs.slides))

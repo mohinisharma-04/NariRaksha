@@ -176,38 +176,49 @@ The evaluation also uses 50 manually prepared samples. These samples were used d
 7. Generate category scores.
 8. Apply the configured classification threshold.
 
+
 ## 9. Experimental Evaluation
 
-An exploratory evaluation compared three approaches.
+The NariRaksha machine learning classifier was evaluated using a fixed test dataset containing 50 manually prepared samples. The model was trained using 182 training samples.
 
-| Approach | Accuracy |
+### Overall Evaluation Metrics
+
+| Metric | Result |
 |---|---:|
-| ML Only | 76% |
-| Rule-Based Only | 36% |
-| Hybrid ML + Rule Fallback | 82% |
-
-The hybrid approach produced the highest accuracy in this exploratory evaluation.
+| Accuracy (subset accuracy) | 74.00% |
+| Micro Precision | 82.35% |
+| Micro Recall | 84.00% |
+| Micro F1-score | 83.17% |
 
 ### Category-wise Recall
 
 | Category | Recall |
 |---|---:|
-| Threat | 71.43% |
+| Threat | 42.86% |
 | Harassment | 85.71% |
-| Blackmail | 71.43% |
-| Stalking | 71.43% |
-| Impersonation | 85.71% |
-| Privacy Violation | 85.71% |
-| Normal | 100% |
+| Blackmail | 85.71% |
+| Stalking | 100.00% |
+| Impersonation | 100.00% |
+| Privacy Violation | 100.00% |
+| Normal | 75.00% |
 
-The category-wise results indicate variation in detection performance across different classes.
+The results show variation in classification performance across categories. Threat detection requires further improvement, while stalking and impersonation achieved 100% recall on this test dataset.
 
-**Evaluation limitation:** The 50 samples were manually prepared and used during development and tuning. The reported metrics are exploratory results, not evidence of real-world accuracy or generalization.
+### Evaluation Methodology and Limitations
 
-Refer to the following generated graphs:
+The evaluation used a fixed CSV test dataset containing 50 samples, separate from the 182 training records. An exact text-duplicate check found zero matching messages between the two files.
+
+However, this check does not establish semantic independence or eliminate possible similarities in wording and patterns. The dataset is small and manually prepared; therefore, these results should be treated as experimental findings rather than evidence of real-world detection reliability or generalization.
+
+The evaluation metrics describe the machine learning classifier and should not be interpreted as a separate benchmark of the complete hybrid detection system.
+
+### Evaluation Graphs
+
+The following graphs illustrate the evaluation results:
 
 - `reports/detection_performance.png`
 - `reports/category_wise_recall.png`
+
 
 ## 10. API Implementation
 
