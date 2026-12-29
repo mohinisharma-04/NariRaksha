@@ -24,3 +24,12 @@ desktop.ini
 
 # Test cache
 .pytest_cache/
+
+# Ignore temporary model files
+models/*.tmp
+
+# Ignore temporary reports
+reports/*.tmp
+
+# Ignore Python-generated files
+*.pyc

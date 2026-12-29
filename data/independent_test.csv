@@ -1,0 +1,52 @@
+﻿message,labels
+"You will regret speaking up about this",threat
+"I know where you study and this is not over",threat
+"Keep quiet or there will be consequences",threat
+"Next time we meet you will be sorry",threat
+"Stop challenging me if you know what is good for you",threat
+"I am warning you to stay away from this matter",threat
+"Everyone in the group keeps mocking my messages",harassment
+"They send insulting comments whenever I post",harassment
+"People keep targeting me with rude replies",harassment
+"He keeps humiliating me in the class group",harassment
+"Every day they make fun of my opinions online",harassment
+"She keeps sending unwanted abusive remarks",harassment
+"He says he will publish our private conversation unless I obey",blackmail
+"They are demanding a favour in exchange for keeping my secret",blackmail
+"Someone is pressuring me to send money to keep a photo private",blackmail
+"He says my personal messages will be exposed if I refuse",blackmail
+"They are using a private detail to force me to agree",blackmail
+"She is threatening to reveal my secret unless I do what she asks",blackmail
+"I blocked the account but the same person keeps contacting me elsewhere",stalking
+"Someone keeps appearing in every online space I join",stalking
+"After I stopped replying they started contacting my friends about me",stalking
+"The same person keeps monitoring my public activity",stalking
+"I keep receiving contact requests from accounts linked to one person",stalking
+"They continue following my online updates despite being asked to stop",stalking
+"An account is using my name and pretending to be me",impersonation
+"Someone created a profile with my photo and a different username",impersonation
+"My friend received messages from an account falsely claiming to be mine",impersonation
+"A fake profile is contacting people in my name",impersonation
+"Someone copied my identity to post things I never said",impersonation
+"This account is pretending to represent our organisation",impersonation
+"My personal details appeared on a page without my permission",privacy_violation
+"Someone shared a screenshot containing my private information",privacy_violation
+"My photo was reposted publicly without asking me",privacy_violation
+"A group member forwarded my private conversation to others",privacy_violation
+"My contact information was included in a public post without consent",privacy_violation
+"Someone uploaded a document that contains my personal details",privacy_violation
+"I watched a tutorial about spreadsheet formulas today",normal
+"The college library has updated its opening hours",normal
+"Can you share the notes from today's lecture",normal
+"I enjoyed the music at the college event",normal
+"Our project meeting has been moved to Friday",normal
+"The new website layout looks clear and simple",normal
+"I need help understanding database normalization",normal
+"The weather changed suddenly this afternoon",normal
+
+"Someone keeps warning me to stay silent about the incident",threat
+"Repeated insulting replies are making the group uncomfortable",harassment
+"They demand access to my account and threaten to expose my chats",blackmail
+"After being blocked, the account keeps tracking my public posts",stalking
+"Someone is sending messages pretending to be my college account",impersonation
+"My private email address was posted publicly without consent",privacy_violation

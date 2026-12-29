@@ -22,8 +22,9 @@ def test_home():
 
 def test_analyze_empty_message():
     response = client.post("/analyze", json={"message": ""})
-    assert response.status_code == 200
-    assert response.json()["analysis"]["detected"] is False
+
+    assert response.status_code == 400
+    assert "detail" in response.json()
 
 def test_analyze_threat_message():
     response = client.post(

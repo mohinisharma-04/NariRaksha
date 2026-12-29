@@ -1,0 +1,88 @@
+{
+    "evaluation_type": "Independent fixed test dataset",
+    "training_samples": 158,
+    "evaluation_samples": 38,
+    "accuracy": 0.9474,
+    "precision_micro": 0.95,
+    "recall_micro": 1.0,
+    "f1_micro": 0.9744,
+    "classification_report": {
+        "threat": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+        },
+        "harassment": {
+            "precision": 0.875,
+            "recall": 1.0,
+            "f1-score": 0.9333333333333333,
+            "support": 7.0
+        },
+        "blackmail": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+        },
+        "stalking": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1-score": 0.8888888888888888,
+            "support": 4.0
+        },
+        "impersonation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 7.0
+        },
+        "privacy_violation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+        },
+        "normal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 8.0
+        },
+        "micro avg": {
+            "precision": 0.95,
+            "recall": 1.0,
+            "f1-score": 0.9743589743589743,
+            "support": 38.0
+        },
+        "macro avg": {
+            "precision": 0.9535714285714285,
+            "recall": 1.0,
+            "f1-score": 0.9746031746031747,
+            "support": 38.0
+        },
+        "weighted avg": {
+            "precision": 0.955921052631579,
+            "recall": 1.0,
+            "f1-score": 0.9760233918128655,
+            "support": 38.0
+        },
+        "samples avg": {
+            "precision": 0.9736842105263158,
+            "recall": 1.0,
+            "f1-score": 0.982456140350877,
+            "support": 38.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            226,
+            2
+        ],
+        [
+            0,
+            38
+        ]
+    ],
+    "note": "Experimental evaluation on a small independent test dataset. Not a measure of real-world detection reliability."
+}

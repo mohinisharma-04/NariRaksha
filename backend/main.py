@@ -1,13 +1,15 @@
-
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import Response
-from pydantic import BaseModel
+from fastapi.responses import Response, JSONResponse
+from pydantic import BaseModel, field_validator
 
+from model_evaluation import evaluate_model
 from detector import detect_threats
+from nlp_engine import predict_message
 from correlation import correlate_incidents
 from graph_engine import build_risk_graph, graph_summary
 
@@ -23,16 +25,63 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "sample_incidents.json"
 FRONTEND_DIR = BASE_DIR / "frontend"
 
+MAX_MESSAGE_LENGTH = 5000
+
 
 app = FastAPI(
     title="NariRaksha API",
     description="NariRaksha Online Safety Research Prototype",
-    version="1.1.0"
+    version="1.3.1"
 )
 
 
 class MessageInput(BaseModel):
     message: str
+
+    @field_validator("message")
+    @classmethod
+    def validate_message(cls, value):
+
+        if len(value) > MAX_MESSAGE_LENGTH:
+            raise ValueError(
+                "Message cannot exceed 5000 characters."
+            )
+
+        return value
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+    for error in exc.errors():
+
+        if (
+            error.get("loc") == ("body", "message")
+            and error.get("type") == "value_error"
+        ):
+            error_message = str(
+                error.get("ctx", {}).get("error", "")
+            )
+
+            if "5000 characters" in error_message:
+                return JSONResponse(
+                    status_code=413,
+                    content={
+                        "detail": (
+                            "Message cannot exceed "
+                            "5000 characters."
+                        )
+                    }
+                )
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": "Invalid request data."
+        }
+    )
 
 
 def load_incidents():
@@ -78,14 +127,88 @@ def health_check():
     }
 
 
+# Hybrid Rule-Based + Machine Learning Analysis
 @app.post("/analyze")
 def analyze_message(data: MessageInput):
-    result = detect_threats(data.message)
+
+    message = data.message.strip()
+
+    if not message:
+        raise HTTPException(
+            status_code=400,
+            detail="Message cannot be empty."
+        )
+
+    rule_result = detect_threats(message)
+    ml_result = predict_message(message)
+
+    rule_categories = rule_result.get("categories", [])
+    ml_categories = ml_result.get("categories", [])
+
+    # ML-first strategy with rule-based fallback
+    if ml_categories:
+        combined_categories = list(
+            dict.fromkeys(ml_categories)
+        )
+        detection_method = "machine_learning"
+
+    elif rule_categories:
+        combined_categories = list(
+            dict.fromkeys(rule_categories)
+        )
+        detection_method = "rule_based_fallback"
+
+    else:
+        combined_categories = []
+        detection_method = "none"
+
+    high_risk = {
+        "threat",
+        "blackmail",
+        "privacy_violation"
+    }
+
+    medium_risk = {
+        "harassment",
+        "stalking",
+        "impersonation"
+    }
+
+    if high_risk.intersection(combined_categories):
+        risk_level = "high"
+
+    elif medium_risk.intersection(combined_categories):
+        risk_level = "medium"
+
+    else:
+        risk_level = "low"
+
+    hybrid_result = {
+        "detected": bool(combined_categories),
+        "categories": combined_categories,
+        "risk_level": risk_level,
+        "detection_method": detection_method,
+        "rule_based": rule_result,
+        "machine_learning": ml_result,
+        "model": "Hybrid Rule-Based + TF-IDF Logistic Regression"
+    }
 
     return {
-        "message": data.message,
-        "analysis": result
+        "message": message,
+        "analysis": hybrid_result
     }
+
+
+@app.get("/model/evaluation")
+def model_evaluation():
+    try:
+        return evaluate_model()
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Model evaluation failed: {error}"
+        )
 
 
 @app.get("/incidents/correlate")
@@ -110,19 +233,29 @@ def repeated_entities():
         account = incident.get("account_id")
 
         if actor:
-            actor_counts[actor] = actor_counts.get(actor, 0) + 1
+            actor_counts[actor] = (
+                actor_counts.get(actor, 0) + 1
+            )
 
         if account:
-            account_counts[account] = account_counts.get(account, 0) + 1
+            account_counts[account] = (
+                account_counts.get(account, 0) + 1
+            )
 
     return {
         "repeated_actors": [
-            {"actor_id": actor, "incident_count": count}
+            {
+                "actor_id": actor,
+                "incident_count": count
+            }
             for actor, count in actor_counts.items()
             if count > 1
         ],
         "repeated_accounts": [
-            {"account_id": account, "incident_count": count}
+            {
+                "account_id": account,
+                "incident_count": count
+            }
             for account, count in account_counts.items()
             if count > 1
         ]
@@ -166,7 +299,9 @@ def dashboard_summary():
         "graph_summary": {
             "total_nodes": graph_data["total_nodes"],
             "total_edges": graph_data["total_edges"],
-            "connected_components": graph_data["connected_components"]
+            "connected_components": (
+                graph_data["connected_components"]
+            )
         }
     }
 
