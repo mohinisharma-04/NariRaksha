@@ -322,6 +322,29 @@
         background: #ffa0bd;
       }
 
+      .nav-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .nav-actions a {
+        display: inline-block;
+        padding: 11px 18px;
+        background: #29344e;
+        color: #ffb0c9;
+        border: 1px solid #39445f;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .nav-actions a:hover {
+        background: #39445f;
+      }
+
       .result {
         color: #d4dced;
         margin-top: 15px;
@@ -347,11 +370,27 @@
   </head>
 
   <body>
+    <a
+      href="/"
+      style="
+        color: #f472b6;
+        text-decoration: none;
+        display: block;
+        margin-bottom: 20px;
+      "
+    >
+      ← Main Dashboard
+    </a>
     <header>
       <h1>🛡️ NariRaksha</h1>
       <p>AI-Based Online Women Safety System</p>
       <p>Unified Threat Intelligence Dashboard</p>
       <p class="status" id="connection">Connecting to backend...</p>
+
+      <div class="nav-actions">
+        <a href="/auth.html">User Login</a>
+        <a href="/user-dashboard.html">My Dashboard</a>
+      </div>
     </header>
 
     <div class="cards">
@@ -1339,7 +1378,58 @@
           const data = await response.json();
           const result = data.analysis;
 
-          output.textContent = `Detected: ${result.detected} | Categories: ${result.categories.join(", ") || "None"} | Risk level: ${result.risk_level} | Rule-based confidence: ${result.rule_based.confidence}`;
+          output.replaceChildren();
+
+          const resultText = document.createElement("p");
+          resultText.textContent = `Detected: ${result.detected} | Categories: ${result.categories.join(", ") || "None"} | Risk level: ${result.risk_level} | Rule-based confidence: ${result.rule_based.confidence}`;
+
+          output.appendChild(resultText);
+
+          const saveButton = document.createElement("button");
+          saveButton.textContent = "Save to My Dashboard";
+
+          saveButton.onclick = async () => {
+            const token = localStorage.getItem("nr_access_token");
+
+            if (!token) {
+              sessionStorage.setItem("nr_pending_message", message);
+              output.append(" Please login first.");
+              window.location.href = "/auth.html";
+              return;
+            }
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+
+            try {
+              const saveResponse = await fetch("/my/analyze", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                  message: message,
+                  save_result: true,
+                }),
+              });
+
+              const savedData = await saveResponse.json();
+
+              if (!saveResponse.ok) {
+                throw new Error(savedData.detail || "Save failed");
+              }
+
+              saveButton.textContent = "Saved Successfully";
+              output.append(" Result saved in your personal dashboard.");
+            } catch (error) {
+              saveButton.disabled = false;
+              saveButton.textContent = "Save to My Dashboard";
+              output.append(" Could not save: " + error.message);
+            }
+          };
+
+          output.appendChild(saveButton);
         } catch (error) {
           console.error("Message analysis error:", error);
           output.textContent = "Message analysis failed. Check backend.";

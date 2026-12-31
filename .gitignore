@@ -5,11 +5,20 @@ venv/
 # Python cache
 __pycache__/
 *.py[cod]
+*.pyc
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Private uploaded evidence
+data/evidence/
 
 # Editor settings
 .vscode/
@@ -25,11 +34,8 @@ desktop.ini
 # Test cache
 .pytest_cache/
 
-# Ignore temporary model files
+# Temporary model files
 models/*.tmp
 
-# Ignore temporary reports
+# Temporary reports
 reports/*.tmp
-
-# Ignore Python-generated files
-*.pyc

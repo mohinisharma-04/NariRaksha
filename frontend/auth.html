@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NariRaksha | Login</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 22px;
+        background: #090d1b;
+        color: #f5f6fb;
+        font:
+          15px/1.5 Segoe UI,
+          Arial,
+          sans-serif;
+      }
+
+      .wrap {
+        width: min(100%, 900px);
+        display: grid;
+        grid-template-columns: 1fr 410px;
+        gap: 42px;
+        align-items: center;
+      }
+
+      .brand h1 {
+        font-size: 58px;
+        margin: 10px 0;
+      }
+      .brand h1 span {
+        color: #ff5d91;
+      }
+      .muted {
+        color: #aab3c8;
+      }
+
+      .panel {
+        background: #11182b;
+        border: 1px solid #29344f;
+        border-radius: 20px;
+        padding: 28px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .tabs button {
+        flex: 1;
+        padding: 11px;
+        border: 0;
+        border-radius: 9px;
+        background: #0b1121;
+        color: #aab3c8;
+        cursor: pointer;
+      }
+
+      .tabs .active {
+        background: #28314b;
+        color: white;
+      }
+      .field {
+        margin: 14px 0;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+
+      .field input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 9px;
+        border: 1px solid #29344f;
+        background: #0b1121;
+        color: white;
+      }
+
+      .primary {
+        width: 100%;
+        padding: 13px;
+        border: 0;
+        border-radius: 9px;
+        background: linear-gradient(110deg, #ff5d91, #bd5bce);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .message {
+        min-height: 24px;
+        color: #aab3c8;
+        font-size: 13px;
+        margin-top: 12px;
+      }
+
+      .error {
+        color: #ff7185;
+      }
+      .hidden {
+        display: none;
+      }
+
+      .back-link {
+        position: fixed;
+        top: 22px;
+        left: 22px;
+        color: #f472b6;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 700px) {
+        .wrap {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        .brand h1 {
+          font-size: 42px;
+        }
+        .back-link {
+          position: static;
+          margin-bottom: 20px;
+        }
+        body {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <a class="back-link" href="http://127.0.0.1:8000/">
+      ← Back to Main Dashboard
+    </a>
+
+    <main class="wrap">
+      <section class="brand">
+        <div class="muted">ONLINE SAFETY RESEARCH PROTOTYPE</div>
+        <h1>Nari<span>Raksha</span></h1>
+        <p class="muted">
+          A private space to analyse messages and manage your saved incident
+          records.
+        </p>
+        <p class="muted">
+          This prototype is not an emergency-response service. Analysis may be
+          wrong and is not proof of wrongdoing.
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="tabs">
+          <button id="lt" class="active" type="button">Log in</button>
+          <button id="rt" type="button">Create account</button>
+        </div>
+
+        <form id="lf">
+          <div class="field">
+            <label>Email</label>
+            <input id="le" type="email" autocomplete="email" required />
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <input
+              id="lp"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <button class="primary">Log in</button>
+        </form>
+
+        <form id="rf" class="hidden">
+          <div class="field">
+            <label>Name</label>
+            <input id="rn" maxlength="60" required />
+          </div>
+
+          <div class="field">
+            <label>Email</label>
+            <input id="re" type="email" required />
+          </div>
+
+          <div class="field">
+            <label>Password (minimum 8 characters)</label>
+            <input
+              id="rp"
+              type="password"
+              minlength="8"
+              maxlength="128"
+              required
+            />
+          </div>
+
+          <button class="primary">Create account</button>
+        </form>
+
+        <div id="m" class="message"></div>
+
+        <p class="muted" style="font-size: 12px">
+          Use a unique password. Never share your access token.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const m = $("m");
+
+      function tab(reg) {
+        $("lf").classList.toggle("hidden", reg);
+        $("rf").classList.toggle("hidden", !reg);
+        $("lt").classList.toggle("active", !reg);
+        $("rt").classList.toggle("active", reg);
+        m.textContent = "";
+        m.className = "message";
+      }
+
+      $("lt").onclick = () => tab(false);
+      $("rt").onclick = () => tab(true);
+
+      async function send(path, data) {
+        const r = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        const j = await r.json();
+        if (!r.ok) throw Error(j.detail || "Request failed");
+        return j;
+      }
+
+      function enter(j) {
+        localStorage.setItem("nr_access_token", j.access_token);
+        location.href = "/user-dashboard.html";
+      }
+
+      $("lf").onsubmit = async (e) => {
+        e.preventDefault();
+        m.textContent = "Signing in…";
+        m.className = "message";
+
+        try {
+          enter(
+            await send("/auth/login", {
+              email: $("le").value,
+              password: $("lp").value,
+            }),
+          );
+        } catch (x) {
+          m.textContent = x.message;
+          m.className = "message error";
+        }
+      };
+
+      $("rf").onsubmit = async (e) => {
+        e.preventDefault();
+        m.textContent = "Creating account…";
+        m.className = "message";
+
+        try {
+          enter(
+            await send("/auth/register", {
+              display_name: $("rn").value,
+              email: $("re").value,
+              password: $("rp").value,
+            }),
+          );
+        } catch (x) {
+          m.textContent = x.message;
+          m.className = "message error";
+        }
+      };
+
+      if (localStorage.getItem("nr_access_token")) {
+        location.href = "/user-dashboard.html";
+      }
+    </script>
+  </body>
+</html>

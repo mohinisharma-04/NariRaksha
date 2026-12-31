@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NariRaksha | My Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #090d1b;
+      color: #f5f6fb;
+      font: 15px/1.5 Segoe UI, Arial, sans-serif;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .top {
+      padding: 17px max(20px, calc((100vw - 1050px) / 2));
+      border-bottom: 1px solid #29344f;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .logo span {
+      color: #ff5d91;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .back-link {
+      color: #f472b6;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .main {
+      max-width: 1050px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .muted,
+    .meta {
+      color: #aab3c8;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .stat,
+    .card {
+      background: #11182b;
+      border: 1px solid #29344f;
+      border-radius: 14px;
+      padding: 17px;
+    }
+
+    .stat span {
+      display: block;
+      color: #aab3c8;
+      font-size: 13px;
+    }
+
+    .stat strong {
+      font-size: 28px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin-top: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      margin: 10px 0 6px;
+    }
+
+    .field textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #0b1121;
+      border: 1px solid #29344f;
+      border-radius: 9px;
+      color: white;
+      padding: 11px;
+      font: inherit;
+      resize: vertical;
+    }
+
+    .check {
+      display: flex;
+      gap: 8px;
+      color: #aab3c8;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    .primary {
+      background: linear-gradient(110deg, #ff5d91, #bd5bce);
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 15px;
+      font-weight: 700;
+    }
+
+    .primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .notice,
+    .status {
+      font-size: 12px;
+      color: #aab3c8;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .incident {
+      border-top: 1px solid #29344f;
+      padding: 15px 0;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .risk {
+      font-size: 11px;
+      border-radius: 99px;
+      padding: 3px 8px;
+      background: #26334b;
+    }
+
+    .high {
+      background: #54283a;
+      color: #ff9bb0;
+    }
+
+    .medium {
+      background: #554328;
+      color: #ffd18a;
+    }
+
+    .low {
+      background: #1c493e;
+      color: #8ce8c4;
+    }
+
+    .incident p {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .incident-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .delete,
+    .secondary {
+      border: 1px solid #39445e;
+      background: #151e34;
+      color: white;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .delete {
+      font-size: 12px;
+      color: #ff9bb0;
+      border-color: #684052;
+    }
+
+    .secondary {
+      font-size: 12px;
+      color: #ffb0c9;
+    }
+
+    .secondary:hover,
+    .delete:hover {
+      background: #202c48;
+    }
+
+    .details-panel {
+      display: none;
+      margin-top: 13px;
+      padding: 14px;
+      background: #0b1121;
+      border: 1px solid #29344f;
+      border-radius: 10px;
+    }
+
+    .details-panel.open {
+      display: block;
+    }
+
+    .detail-line {
+      padding: 7px 0;
+      border-bottom: 1px solid #29344f;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-line:last-child {
+      border-bottom: 0;
+    }
+
+    .detail-label {
+      color: #ffb0c9;
+      font-weight: 700;
+    }
+
+    .empty {
+      color: #aab3c8;
+      font-size: 13px;
+    }
+
+    /* Evidence management */
+
+    .evidence-panel {
+      margin-top: 15px;
+      padding: 14px;
+      background: #0b1121;
+      border: 1px solid #29344f;
+      border-radius: 10px;
+    }
+
+    .evidence-panel h3 {
+      font-size: 15px;
+      margin: 0 0 12px;
+      color: #ffb0c9;
+    }
+
+    .evidence-panel input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #39445e;
+      background: #11182b;
+      color: #dce2f0;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .evidence-item {
+      padding: 11px 0;
+      border-top: 1px solid #29344f;
+      overflow-wrap: anywhere;
+    }
+
+    .evidence-item strong {
+      color: #f5f6fb;
+    }
+
+    .evidence-meta {
+      color: #aab3c8;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .evidence-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .evidence-actions button {
+      font-size: 11px;
+    }
+
+    .upload-status {
+      font-size: 12px;
+      color: #aab3c8;
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 700px) {
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .top {
+        padding: 14px 16px;
+      }
+
+      .nav-actions {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="top">
+  <div class="logo">Nari<span>Raksha</span></div>
+
+  <div class="nav-actions">
+    <a class="back-link" href="/">← Main Dashboard</a>
+    <button id="out" class="secondary" type="button">Log out</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <h1 id="welcome">My dashboard</h1>
+  <div class="muted">Your private incident workspace</div>
+
+  <section class="stats">
+    <div class="stat">
+      <span>Total incidents</span>
+      <strong id="total">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>High risk</span>
+      <strong id="high">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Medium risk</span>
+      <strong id="medium">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Low risk</span>
+      <strong id="low">0</strong>
+    </div>
+  </section>
+
+  <section class="grid">
+
+    <div class="card">
+      <h2>Analyse a message</h2>
+
+      <form id="af">
+        <div class="field">
+          <label for="msg">Message text</label>
+          <textarea
+            id="msg"
+            maxlength="5000"
+            required
+            placeholder="Paste a message to analyse..."
+          ></textarea>
+        </div>
+
+        <label class="check">
+          <input id="save" type="checkbox">
+          Save this message in my private incident history
+        </label>
+
+        <button class="primary" type="submit">
+          Analyse message
+        </button>
+
+        <div id="as" class="status"></div>
+      </form>
+
+      <p class="notice">
+        Analysis is experimental, can be wrong, and is not proof of
+        wrongdoing or an emergency service. Messages are not saved unless
+        you tick the box.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>My incident history</h2>
+      <div id="list" class="empty">Loading...</div>
+      <div id="hs" class="status"></div>
+    </div>
+
+  </section>
+</main>
+
+<script>
+  const token = localStorage.getItem("nr_access_token");
+  const $ = (id) => document.getElementById(id);
+
+  if (!token) {
+    location.href = "/auth.html";
+  }
+
+  // General API helper.
+  // FormData requests must not use application/json Content-Type.
+
+  async function api(path, opt = {}) {
+    const headers = {
+      Authorization: "Bearer " + token,
+      ...(opt.headers || {})
+    };
+
+    if (!(opt.body instanceof FormData) && opt.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    const r = await fetch(path, {
+      ...opt,
+      headers
+    });
+
+    let j = {};
+
+    try {
+      j = await r.json();
+    } catch {}
+
+    if (r.status === 401) {
+      localStorage.removeItem("nr_access_token");
+      location.href = "/auth.html";
+      throw Error("Session expired");
+    }
+
+    if (!r.ok) {
+      throw Error(j.detail || "Request failed");
+    }
+
+    return j;
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[c]
+    );
+  }
+
+  function downloadJSON(incident) {
+    const report = {
+      report_title: "NariRaksha Personal Incident Report",
+      generated_at: new Date().toISOString(),
+      incident: incident
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(report, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download =
+      "NariRaksha_Incident_" +
+      String(incident.id || "report") +
+      ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadPDF(incident) {
+    const category =
+      (incident.categories || []).join(", ") ||
+      "No category detected";
+
+    const date = incident.created_at
+      ? new Date(incident.created_at).toLocaleString()
+      : "Not available";
+
+    const fields = [
+      ["Incident ID", incident.id],
+      ["Message", incident.message],
+      ["Categories", category],
+      ["Risk Level", incident.risk_level],
+      ["Detection Method", incident.detection_method],
+      ["Created At", date],
+      ["Confidence", incident.confidence],
+      ["Risk Score", incident.risk_score]
+    ];
+
+    const rows = fields
+      .filter(
+        ([label, value]) =>
+          value !== undefined &&
+          value !== null &&
+          value !== ""
+      )
+      .map(
+        ([label, value]) => `
+          <tr>
+            <th>${esc(label)}</th>
+            <td>${esc(value)}</td>
+          </tr>
+        `
+      )
+      .join("");
+
+    const reportWindow = window.open("", "_blank");
+
+    if (!reportWindow) {
+      alert("Please allow pop-ups to generate the PDF report.");
+      return;
+    }
+
+    reportWindow.document.write(`
+      <!doctype html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>NariRaksha Incident Report</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            color: #202638;
+            padding: 35px;
+            line-height: 1.6;
+          }
+
+          h1 {
+            color: #bd477a;
+          }
+
+          .subtitle {
+            color: #667085;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+          }
+
+          th, td {
+            border: 1px solid #d8dce5;
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+          }
+
+          th {
+            width: 30%;
+            background: #f3f4f8;
+          }
+
+          .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #667085;
+          }
+
+          @media print {
+            body {
+              padding: 10px;
+            }
+          }
+        </style>
+      </head>
+
+      <body>
+        <h1>NariRaksha</h1>
+        <h2>Personal Incident Report</h2>
+
+        <p class="subtitle">
+          Generated: ${esc(new Date().toLocaleString())}
+        </p>
+
+        <table>${rows}</table>
+
+        <p class="footer">
+          Experimental analysis report. Results may be inaccurate
+          and should not be treated as proof of wrongdoing.
+        </p>
+
+        <script>
+          window.onload = function() {
+            window.focus();
+            window.print();
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+
+    reportWindow.document.close();
+  }
+
+  function toggleDetails(id) {
+    const panel = document.getElementById("details-" + id);
+
+    if (panel) {
+      panel.classList.toggle("open");
+    }
+  }
+
+  // Evidence upload
+
+  async function uploadEvidence(incidentId, fileInput, status, button) {
+    const file = fileInput.files[0];
+
+    if (!file) {
+      status.textContent = "Please select a file first.";
+      return;
+    }
+
+    const allowedExtensions = [
+      ".jpg", ".jpeg", ".png", ".webp",
+      ".pdf", ".doc", ".docx", ".txt"
+    ];
+
+    const extension = file.name
+      .slice(file.name.lastIndexOf("."))
+      .toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
+      status.textContent = "Unsupported file format.";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      status.textContent = "File size must not exceed 10 MB.";
+      return;
+    }
+
+    if (file.size === 0) {
+      status.textContent = "Empty files are not allowed.";
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    button.disabled = true;
+    status.textContent = "Uploading evidence...";
+
+    try {
+      const result = await api(
+        "/evidence/upload?incident_id=" +
+        encodeURIComponent(incidentId),
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      status.textContent =
+        result.message || "Evidence uploaded successfully.";
+
+      fileInput.value = "";
+
+      await loadEvidence(incidentId);
+
+    } catch (e) {
+      status.textContent = e.message;
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // List evidence attached to an incident
+
+  async function loadEvidence(incidentId) {
+    const container = document.getElementById(
+      "evidence-list-" + incidentId
+    );
+
+    if (!container) return;
+
+    container.textContent = "Loading evidence...";
+
+    try {
+      const result = await api(
+        "/evidence/incident/" + encodeURIComponent(incidentId)
+      );
+
+      container.replaceChildren();
+
+      if (!result.evidence || result.evidence.length === 0) {
+        container.textContent = "No evidence uploaded for this incident.";
+        container.className = "empty";
+        return;
+      }
+
+      container.className = "";
+
+      result.evidence.forEach((item) => {
+        const article = document.createElement("div");
+        article.className = "evidence-item";
+
+        const name = document.createElement("strong");
+        name.textContent = item.original_name;
+
+        const meta = document.createElement("div");
+        meta.className = "evidence-meta";
+
+        meta.textContent =
+          item.content_type +
+          " · " +
+          formatBytes(item.file_size) +
+          " · " +
+          new Date(item.created_at).toLocaleString();
+
+        const actions = document.createElement("div");
+        actions.className = "evidence-actions";
+
+        const downloadButton = document.createElement("button");
+        downloadButton.className = "secondary";
+        downloadButton.type = "button";
+        downloadButton.textContent = "Download";
+
+        downloadButton.addEventListener("click", () => {
+          downloadEvidence(item.id, item.original_name);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete";
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete evidence";
+
+        deleteButton.addEventListener("click", async () => {
+          if (!confirm("Delete this evidence file?")) return;
+
+          deleteButton.disabled = true;
+
+          try {
+            await api(
+              "/evidence/" + encodeURIComponent(item.id),
+              { method: "DELETE" }
+            );
+
+            await loadEvidence(incidentId);
+
+          } catch (e) {
+            alert(e.message);
+            deleteButton.disabled = false;
+          }
+        });
+
+        actions.append(downloadButton, deleteButton);
+        article.append(name, meta, actions);
+
+        container.appendChild(article);
+      });
+
+    } catch (e) {
+      container.textContent = e.message;
+    }
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) {
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  // Authenticated evidence download
+
+  async function downloadEvidence(id, filename) {
+    try {
+      const response = await fetch(
+        "/evidence/" + encodeURIComponent(id) + "/download",
+        {
+          headers: {
+            Authorization: "Bearer " + token
+          }
+        }
+      );
+
+      if (response.status === 401) {
+        localStorage.removeItem("nr_access_token");
+        location.href = "/auth.html";
+        return;
+      }
+
+      if (!response.ok) {
+        let error = {};
+
+        try {
+          error = await response.json();
+        } catch {}
+
+        throw Error(error.detail || "Download failed.");
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  // Render saved incidents
+
+  function renderIncidents(incidents) {
+    const list = $("list");
+    list.replaceChildren();
+
+    if (!incidents.length) {
+      list.textContent = "No saved incidents yet.";
+      list.className = "empty";
+      return;
+    }
+
+    list.className = "";
+
+    incidents.forEach((i, index) => {
+      const article = document.createElement("article");
+      article.className = "incident";
+
+      const category =
+        (i.categories || []).join(", ") ||
+        "No category detected";
+
+      const risk = String(
+        i.risk_level || "unknown"
+      ).toLowerCase();
+
+      const date = i.created_at
+        ? new Date(i.created_at).toLocaleString()
+        : "Not available";
+
+      const head = document.createElement("div");
+      head.className = "head";
+
+      const title = document.createElement("b");
+      title.textContent = category;
+
+      const riskBadge = document.createElement("span");
+      riskBadge.className =
+        "risk " +
+        (["high", "medium", "low"].includes(risk) ? risk : "");
+
+      riskBadge.textContent = risk + " risk";
+
+      head.append(title, riskBadge);
+
+      const message = document.createElement("p");
+      message.textContent = i.message || "No message available";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      meta.textContent =
+        date + " · " + (i.detection_method || "Not available");
+
+      const actions = document.createElement("div");
+      actions.className = "incident-actions";
+
+      const viewButton = document.createElement("button");
+      viewButton.className = "secondary";
+      viewButton.type = "button";
+      viewButton.textContent = "View Details";
+
+      viewButton.addEventListener("click", () => {
+        toggleDetails(index);
+      });
+
+      const jsonButton = document.createElement("button");
+      jsonButton.className = "secondary";
+      jsonButton.type = "button";
+      jsonButton.textContent = "Download JSON";
+
+      jsonButton.addEventListener("click", () => {
+        downloadJSON(i);
+      });
+
+      const pdfButton = document.createElement("button");
+      pdfButton.className = "secondary";
+      pdfButton.type = "button";
+      pdfButton.textContent = "Download PDF";
+
+      pdfButton.addEventListener("click", () => {
+        downloadPDF(i);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete";
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete record";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Delete this saved record?")) return;
+
+        deleteButton.disabled = true;
+
+        try {
+          await api(
+            "/my/incidents/" + encodeURIComponent(i.id),
+            { method: "DELETE" }
+          );
+
+          await load();
+
+        } catch (e) {
+          $("hs").textContent = e.message;
+          deleteButton.disabled = false;
+        }
+      });
+
+      actions.append(
+        viewButton,
+        jsonButton,
+        pdfButton,
+        deleteButton
+      );
+
+      // Incident details
+
+      const details = document.createElement("div");
+      details.className = "details-panel";
+      details.id = "details-" + index;
+
+      const detailItems = [
+        ["Incident ID", i.id],
+        ["Message", i.message],
+        ["Categories", category],
+        ["Risk Level", risk],
+        ["Detection Method", i.detection_method],
+        ["Created At", date],
+        ["Confidence", i.confidence],
+        ["Risk Score", i.risk_score]
+      ];
+
+      detailItems.forEach(([label, value]) => {
+        if (
+          value === undefined ||
+          value === null ||
+          value === ""
+        ) return;
+
+        const line = document.createElement("div");
+        line.className = "detail-line";
+
+        const name = document.createElement("span");
+        name.className = "detail-label";
+        name.textContent = label + ": ";
+
+        const content = document.createElement("span");
+        content.textContent = String(value);
+
+        line.append(name, content);
+        details.appendChild(line);
+      });
+
+      // Evidence panel
+
+      const evidencePanel = document.createElement("div");
+      evidencePanel.className = "evidence-panel";
+
+      const evidenceHeading = document.createElement("h3");
+      evidenceHeading.textContent = "Evidence Management";
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept =
+        ".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.txt";
+
+      const uploadButton = document.createElement("button");
+      uploadButton.className = "primary";
+      uploadButton.type = "button";
+      uploadButton.textContent = "Upload Evidence";
+
+      const uploadStatus = document.createElement("div");
+      uploadStatus.className = "upload-status";
+
+      const evidenceList = document.createElement("div");
+      evidenceList.id = "evidence-list-" + i.id;
+      evidenceList.className = "empty";
+      evidenceList.textContent = "Loading evidence...";
+
+      uploadButton.addEventListener("click", () => {
+        uploadEvidence(
+          i.id,
+          fileInput,
+          uploadStatus,
+          uploadButton
+        );
+      });
+
+      const limit = document.createElement("div");
+      limit.className = "notice";
+      limit.textContent =
+        "Supported: JPG, PNG, WEBP, PDF, DOC, DOCX and TXT. Maximum size: 10 MB.";
+
+      evidencePanel.append(
+        evidenceHeading,
+        fileInput,
+        uploadButton,
+        uploadStatus,
+        limit,
+        evidenceList
+      );
+
+      article.append(
+        head,
+        message,
+        meta,
+        actions,
+        details,
+        evidencePanel
+      );
+
+      list.appendChild(article);
+
+      loadEvidence(i.id);
+    });
+  }
+
+  // Load dashboard
+
+  async function load() {
+    $("hs").textContent = "";
+
+    try {
+      const [me, s, h] = await Promise.all([
+        api("/auth/me"),
+        api("/my/dashboard/summary"),
+        api("/my/incidents")
+      ]);
+
+      $("welcome").textContent =
+        "Welcome, " + (me.user.display_name || "User");
+
+      $("total").textContent = s.total_incidents ?? 0;
+      $("high").textContent = s.high_risk ?? 0;
+      $("medium").textContent = s.medium_risk ?? 0;
+      $("low").textContent = s.low_risk ?? 0;
+
+      renderIncidents(h.incidents || []);
+
+    } catch (e) {
+      $("hs").textContent = e.message;
+    }
+  }
+
+  // Analyse message
+
+  $("af").onsubmit = async (e) => {
+    e.preventDefault();
+
+    const button = e.submitter;
+    button.disabled = true;
+
+    $("as").textContent = "Analysing...";
+
+    try {
+      const j = await api("/my/analyze", {
+        method: "POST",
+
+        body: JSON.stringify({
+          message: $("msg").value,
+          save_result: $("save").checked
+        })
+      });
+
+      $("as").textContent =
+        (j.analysis.detected
+          ? "Category detected"
+          : "No category detected") +
+        " · " +
+        j.analysis.risk_level +
+        " risk. " +
+        (j.notice || "");
+
+      if (j.saved) {
+        $("msg").value = "";
+        $("save").checked = false;
+
+        await load();
+      }
+
+    } catch (x) {
+      $("as").textContent = x.message;
+
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  // Logout
+
+  $("out").onclick = async () => {
+    try {
+      await api("/auth/logout", {
+        method: "POST"
+      });
+    } catch {}
+
+    localStorage.removeItem("nr_access_token");
+    location.href = "/auth.html";
+  };
+
+  load();
+</script>
+
+</body>
+</html>

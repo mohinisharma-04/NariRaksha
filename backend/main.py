@@ -12,6 +12,8 @@ from detector import detect_threats
 from nlp_engine import predict_message
 from correlation import correlate_incidents
 from graph_engine import build_risk_graph, graph_summary
+from auth import router as auth_router, init_auth_db
+from evidence import router as evidence_router, init_evidence_db
 
 from report_engine import (
     generate_incident_report,
@@ -33,6 +35,12 @@ app = FastAPI(
     description="NariRaksha Online Safety Research Prototype",
     version="1.3.1"
 )
+
+init_auth_db()
+app.include_router(auth_router)
+
+init_evidence_db()
+app.include_router(evidence_router)
 
 
 class MessageInput(BaseModel):
@@ -94,10 +102,10 @@ def load_incidents():
 
         return incidents
 
-    except (OSError, json.JSONDecodeError, ValueError) as error:
+    except (OSError, json.JSONDecodeError, ValueError):
         raise HTTPException(
             status_code=500,
-            detail=f"Could not load synthetic incidents: {error}"
+            detail="Could not load incident data."
         )
 
 
@@ -204,10 +212,10 @@ def model_evaluation():
     try:
         return evaluate_model()
 
-    except Exception as error:
+    except Exception:
         raise HTTPException(
             status_code=500,
-            detail=f"Model evaluation failed: {error}"
+            detail="Model evaluation is temporarily unavailable."
         )
 
 
