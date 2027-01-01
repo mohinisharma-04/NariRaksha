@@ -22,6 +22,7 @@ from report_engine import (
     generate_pdf_report
 )
 
+from fastapi.middleware.cors import CORSMiddleware
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "sample_incidents.json"
@@ -34,6 +35,16 @@ app = FastAPI(
     title="NariRaksha API",
     description="NariRaksha Online Safety Research Prototype",
     version="1.3.1"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://narirakshawomen.netlify.app"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 init_auth_db()
