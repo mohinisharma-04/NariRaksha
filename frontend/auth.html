@@ -149,7 +149,7 @@
   </head>
 
   <body>
-    <a class="back-link" href="http://127.0.0.1:8000/">
+    <a class="back-link" href="/">
       ← Back to Main Dashboard
     </a>
 
@@ -242,7 +242,7 @@
       $("rt").onclick = () => tab(true);
 
       async function send(path, data) {
-        const r = await fetch(path, {
+        const r = await fetch("https://nariraksha.onrender.com" + path, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),

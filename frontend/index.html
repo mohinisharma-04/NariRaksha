@@ -1186,7 +1186,7 @@
         const table = document.getElementById("mlCategoryTable");
 
         try {
-          const response = await fetch("/model/evaluation");
+          const response = await fetch("https://nariraksha.onrender.com/model/evaluation");
 
           if (!response.ok) {
             throw new Error("Evaluation API failed");
@@ -1274,10 +1274,10 @@
             incidentsResponse,
             repeatedResponse,
           ] = await Promise.all([
-            fetch("/dashboard/summary"),
-            fetch("/graph"),
-            fetch("/incidents"),
-            fetch("/incidents/repeated-entities"),
+            fetch("https://nariraksha.onrender.com/dashboard/summary"),
+fetch("https://nariraksha.onrender.com/graph"),
+fetch("https://nariraksha.onrender.com/incidents"),
+fetch("https://nariraksha.onrender.com/incidents/repeated-entities"),
           ]);
 
           if (
@@ -1367,7 +1367,7 @@
         output.textContent = "Analysing...";
 
         try {
-          const response = await fetch("/analyze", {
+          const response = await fetch("https://nariraksha.onrender.com/analyze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ message }),

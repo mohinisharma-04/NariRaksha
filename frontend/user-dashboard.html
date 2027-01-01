@@ -435,7 +435,7 @@
       headers["Content-Type"] = "application/json";
     }
 
-    const r = await fetch(path, {
+    const r = await fetch("https://nariraksha.onrender.com" + path, {
       ...opt,
       headers
     });
@@ -804,7 +804,7 @@
   async function downloadEvidence(id, filename) {
     try {
       const response = await fetch(
-        "/evidence/" + encodeURIComponent(id) + "/download",
+        "https://nariraksha.onrender.com/evidence/" + encodeURIComponent(id) + "/download",
         {
           headers: {
             Authorization: "Bearer " + token
