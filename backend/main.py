@@ -40,8 +40,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://narirakshawomen.netlify.app"
-    ],
+    "https://nariraksha-women-safety.netlify.app"
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
