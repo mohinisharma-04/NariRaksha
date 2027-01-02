@@ -14,6 +14,7 @@ from correlation import correlate_incidents
 from graph_engine import build_risk_graph, graph_summary
 from auth import router as auth_router, init_auth_db
 from evidence import router as evidence_router, init_evidence_db
+from url_analyzer import analyze_urls
 
 from report_engine import (
     generate_incident_report,
@@ -161,6 +162,7 @@ def analyze_message(data: MessageInput):
 
     rule_result = detect_threats(message)
     ml_result = predict_message(message)
+    url_result = analyze_urls(message)
 
     rule_categories = rule_result.get("categories", [])
     ml_categories = ml_result.get("categories", [])
@@ -182,23 +184,37 @@ def analyze_message(data: MessageInput):
         combined_categories = []
         detection_method = "none"
 
-    high_risk = {
+        high_risk = {
         "threat",
         "blackmail",
         "privacy_violation"
     }
 
     medium_risk = {
-    "harassment",
-    "stalking",
-    "impersonation",
-    "scam_fraud"
-}
+        "harassment",
+        "stalking",
+        "impersonation",
+        "scam_fraud"
+    }
 
+    # URL risk assessment
+    suspicious_url_count = url_result.get(
+        "suspicious_urls", 0
+    )
+
+    if suspicious_url_count > 0:
+        url_risk_level = "caution"
+    else:
+        url_risk_level = "low"
+
+    # Combined risk assessment
     if high_risk.intersection(combined_categories):
         risk_level = "high"
 
-    elif medium_risk.intersection(combined_categories):
+    elif (
+        medium_risk.intersection(combined_categories)
+        or suspicious_url_count > 0
+    ):
         risk_level = "medium"
 
     else:
@@ -208,9 +224,11 @@ def analyze_message(data: MessageInput):
         "detected": bool(combined_categories),
         "categories": combined_categories,
         "risk_level": risk_level,
+        "url_risk_level": url_risk_level,
         "detection_method": detection_method,
         "rule_based": rule_result,
         "machine_learning": ml_result,
+        "url_analysis": url_result,
         "model": "Hybrid Rule-Based + TF-IDF Logistic Regression"
     }
 
