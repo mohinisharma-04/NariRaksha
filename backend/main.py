@@ -189,10 +189,11 @@ def analyze_message(data: MessageInput):
     }
 
     medium_risk = {
-        "harassment",
-        "stalking",
-        "impersonation"
-    }
+    "harassment",
+    "stalking",
+    "impersonation",
+    "scam_fraud"
+}
 
     if high_risk.intersection(combined_categories):
         risk_level = "high"
