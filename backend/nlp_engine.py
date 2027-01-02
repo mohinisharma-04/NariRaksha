@@ -25,6 +25,7 @@ CATEGORIES = [
     "stalking",
     "impersonation",
     "privacy_violation",
+    "scam_fraud",
     "normal"
 ]
 
